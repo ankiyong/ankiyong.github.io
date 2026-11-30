@@ -67,6 +67,8 @@ h1 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: c
 .reset { display: flex; align-items: center; gap: 8px; }
 .ghost { padding: 7px 13px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--ink); }
 .ghost:hover { border-color: var(--blue); color: var(--blue); }
+.savebar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 16px 18px; background: var(--surface); border: 1.5px dashed var(--blue); border-radius: 14px; }
+.savebar .cnote { width: 100%; }
 .ghost.save { border-color: var(--blue); color: var(--blue); }
 .ghost.warn { background: var(--coral); border-color: var(--coral); color: var(--ink); font-weight: 700; }
 
@@ -262,11 +264,6 @@ var FIELDS = {
   fmt: ['분량, 모양, 말투', '5줄, 한 줄에 한 문장, 쉬운 말로'],
   e4n: ['번호', '2'], e4v: ['어떻게', '더 짧게'],
   q0: ['무엇을', '어르신용 보이스피싱 예방 안내문'],
-  q1: ['어디에 쓰나', '동네 게시판'],
-  q2: ['누가 읽나', '70대 이상 어르신'],
-  q3: ['몇 줄, 개조식·표', '5줄, 한 줄에 한 문장'],
-  q4: ['어떤 말투', '쉬운 말로, 외래어 없이'],
-  q5: ['원하는 문장 하나', '모르는 번호로 온 링크는 누르지 마세요.'],
 
   steps: ['내 업무 단계', '자료 모으기 → 핵심 정리 → 양식 채우기 → 확인'],
   rp0: ['업무 이름', '○○ 예방 교육'],
@@ -317,12 +314,20 @@ var DERIVE = { steps: { list: 'st', sep: ' → ' }, cnnum: { copy: 'n1' } };
 var LISTS = {
   st: { def: 4, min: 2, max: 8, opt: false, unit: '단계', ph: function (i) { return i + '단계'; }, ex: ['자료 모으기', '핵심 정리', '양식 채우기', '확인'] },
   c42: { def: 0, min: 0, max: 6, opt: true, unit: '조건', ph: function () { return '더하고 싶은 조건'; }, ex: [] },
-  c43: { def: 0, min: 0, max: 6, opt: true, unit: '조건', ph: function () { return '더하고 싶은 조건'; }, ex: [] }
+  c43: { def: 0, min: 0, max: 6, opt: true, unit: '조건', ph: function () { return '더하고 싶은 조건'; }, ex: [] },
+  /* pair: 한 줄에 이름 칸(키 끝이 _k)과 내용 칸이 함께 있는 목록. 이름 칸은 labels 값으로 미리 채워진다. */
+  qf: { def: 5, min: 1, max: 9, opt: true, pair: true, unit: '조건',
+    labels: ['용도', '읽는 사람', '분량·모양', '말투', '예시'],
+    phs: ['어디에 쓰나', '누가 읽나', '몇 줄, 개조식·표', '어떤 말투', '"원하는 문장"처럼 쓰기'],
+    ph: function (i) { return this.phs[i - 1] || '내용'; },
+    ex: ['동네 게시판', '70대 이상 어르신', '5줄, 한 줄에 한 문장', '쉬운 말로, 외래어 없이', '"모르는 번호로 온 링크는 누르지 마세요."처럼 쓰기'] }
 };
 var N = {};
 function listCount(name) { return N[name] == null ? LISTS[name].def : N[name]; }
 function fieldOf(key) {
   if (FIELDS[key]) return FIELDS[key];
+  var k = /^(.+)_(\d+)_k$/.exec(key);
+  if (k && LISTS[k[1]]) return ['조건 이름', LISTS[k[1]].labels[+k[2] - 1] || ''];
   var m = /^(.+)_(\d+)$/.exec(key), L = m && LISTS[m[1]];
   return L ? [L.ph(+m[2]), L.ex[+m[2] - 1] || ''] : ['', ''];
 }
@@ -354,7 +359,8 @@ var DATA = [
     ] }
   ] },
 
-  { n: 2, title: '짧고 구체적으로 묻기', goal: '같은 요청을 고쳐 보며 기본 질문 틀 만들기', practices: [
+  { n: 2, title: '짧고 구체적으로 묻기', goal: '같은 요청을 고쳐 보며 기본 질문 틀 만들기',
+    saveAll: { practices: [2, 3], name: '2차시_실습기록', heading: '2차시 실습 기록', label: '실습 ②·③ 내용 txt로 저장' }, practices: [
     { n: 1, title: '한 줄로 시켜 보기', cards: [
       { id: 'c2p1a', title: '조건 없이 한 줄만', where: '새 채팅 · 대화 1', t: '보이스피싱 예방 안내문 써 줘.',
         note: '답을 끝까지 읽고 대화창은 그대로 둡니다.' }
@@ -372,8 +378,8 @@ var DATA = [
     ] },
     { n: 3, title: '나만의 기본 질문 틀', note: '주제 하나를 골라 틀을 채워 보냅니다. A 내 업무 문서 하나 · B 직원 교육 일정 안내 문자 · C 어린이 교통안전 홍보 문구(학교 앞 현수막용 3개)', cards: [
       { id: 'c2p3a', title: '기본 질문 틀', where: '새 채팅 · 보낸 뒤 패들릿에 요청과 결과 올리기', raw: true,
-        t: '{{q0}} 써 줘.\n?# 용도: {{q1}}\n?# 읽는 사람: {{q2}}\n?# 분량·모양: {{q3}}\n?# 말투: {{q4}}\n?# 예시: "{{q5}}"처럼 쓰기',
-        note: '없는 조건은 비워 두면 그 줄은 빠지고 번호가 다시 매겨집니다.' },
+        t: '{{q0}} 써 줘.\n#* qf', rawLabel: '나의 질문 틀', saveLabel: '틀을 채운 요청',
+        note: '조건 이름과 내용을 모두 바꿀 수 있고, 조건을 더하거나 뺄 수 있습니다. 내용을 비워 둔 줄은 빠지고 번호가 다시 매겨집니다.' },
       { id: 'c2p3b', title: '번호로 한 번 고쳐 보기', where: '같은 대화에서 이어서', t: '{{e4n}}번을 {{e4v}} 바꿔 줘.' }
     ] }
   ] },
@@ -496,7 +502,11 @@ function parseTemplate(t) {
     var dm = /^#\* (\w+)$/.exec(raw);
     if (dm) {
       var cnt = listCount(dm[1]);
-      for (var q = 1; q <= cnt; q++) res.push({ opt: LISTS[dm[1]].opt, num: true, list: dm[1], segs: [{ t: 'blank', key: dm[1] + '_' + q, block: false }] });
+      for (var q = 1; q <= cnt; q++) {
+        var one = [{ t: 'blank', key: dm[1] + '_' + q, block: false }];
+        if (LISTS[dm[1]].pair) one = [{ t: 'blank', key: dm[1] + '_' + q + '_k', block: false, aux: true }, { t: 'text', v: ': ' }].concat(one);
+        res.push({ opt: LISTS[dm[1]].opt, num: true, list: dm[1], pair: !!LISTS[dm[1]].pair, segs: one });
+      }
       res.push({ ctrl: dm[1], segs: [] });
       return;
     }
@@ -542,7 +552,7 @@ function val(S, k) { return (S[k] || '').trim(); }
 
 function lineDropped(L, S) {
   if (!L.opt) return false;
-  var blanks = L.segs.filter(function (g) { return g.t === 'blank'; });
+  var blanks = L.segs.filter(function (g) { return g.t === 'blank' && !g.aux; });
   return blanks.length > 0 && blanks.every(function (g) { return !val(S, g.key); });
 }
 
@@ -566,22 +576,26 @@ function assembleCheck(card, S) {
   return { text: out.join('\n'), missing: missing };
 }
 
-function assemble(lines, S, raw) {
+/* raw=true면 빈칸을 밑줄로 둔 틀(이름 칸은 쓴 값 그대로). fill을 주면 비어 있는 필수 빈칸을 그 글자로 채운다. */
+function assemble(lines, S, raw, fill) {
   var out = [], missing = [], n = 0;
   lines.forEach(function (L) {
     if (L.ctrl) return;
     if (!raw && lineDropped(L, S)) return;
-    var s = L.num ? (++n) + '. ' : '';
+    if (raw && L.pair && !val(S, L.segs[0].key)) return;
+    var s = L.num ? (++n) + '. ' : '', skipText = false;
     L.segs.forEach(function (g) {
       if (g.t === 'text') {
+        if (skipText) { skipText = false; return; }
         var v = g.v;
         if (v.charAt(0) === '.' && /[.?!]$/.test(s)) v = v.slice(1);
         s += v;
       } else if (g.t === 'blank') {
-        if (raw) { s += '____________'; return; }
         var x = val(S, g.key);
+        if (g.aux) { if (x) s += x; else skipText = true; return; }
+        if (raw) { s += '____________'; return; }
         if (/@$/.test(s)) x = x.replace(/^@+\s*/, '');
-        if (!x) missing.push(g.key);
+        if (!x) { missing.push(g.key); if (fill) x = fill; }
         s += x;
       } else {
         s += raw ? g.a + '/' + g.b : josa(val(S, g.prev), g.a, g.b);
@@ -679,6 +693,8 @@ function applyDerived(S, AUTO) {
       box.appendChild(pn);
     }
     p.cards.forEach(function (card) { box.appendChild(buildCard(card)); });
+    var c = chapter();
+    if (c.saveAll && c.saveAll.practices.indexOf(p.n) >= 0) box.appendChild(buildSaveAll(c));
     refreshAll();
   }
 
@@ -779,6 +795,67 @@ function applyDerived(S, AUTO) {
   }
 
   /* 목록 줄 더하기·빼기 버튼 */
+  /* 이름 칸을 한 번도 건드리지 않았으면 기본 이름을 넣는다. 지운 이름(빈 글)은 그대로 둔다. */
+  function prefillNames(lines) {
+    lines.forEach(function (L) { L.segs.forEach(function (g) { if (g.aux && S[g.key] === undefined) S[g.key] = fieldOf(g.key)[1]; }); });
+  }
+
+  /* 저장용: 카드 하나에 쓴 내용을 글로. 아무것도 쓰지 않았으면 null */
+  function cardText(card) {
+    if (card.kind === 'check' || card.answer) return null;
+    if (card.kind === 'steps') {
+      var before = [], after = [], any = false;
+      card.steps.forEach(function (st) {
+        var segs = parseTemplate(st.t)[0].segs;
+        if (!segs.filter(isBlank).every(function (g) { return val(S, g.key); })) return;
+        any = true;
+        (st.pos === 'before' ? before : after).push(segs);
+      });
+      if (!any) return null;
+      var all = [];
+      before.concat([[{ t: 'text', v: card.base }]], after).forEach(function (segs, i) { if (i) all.push({ t: 'text', v: ' ' }); all = all.concat(segs); });
+      return [{ label: card.title, text: assemble([{ opt: false, num: false, segs: all }], S, false).text }];
+    }
+    var lines = parseTemplate(card.t);
+    prefillNames(lines);
+    var typed = false;
+    lines.forEach(function (L) { L.segs.forEach(function (g) { if (g.t === 'blank' && !g.aux && val(S, g.key)) typed = true; }); });
+    var out = [];
+    if (card.rawLabel) out.push({ label: card.rawLabel, text: assemble(lines, S, true).text });
+    if (typed) out.push({ label: card.saveLabel || card.title, text: assemble(lines, S, false, '____').text });
+    return out.length && (typed || card.rawLabel) ? out : null;
+  }
+
+  /* 차시의 여러 실습을 한 파일로 저장하는 줄 */
+  function buildSaveAll(c) {
+    var bar = el('div', { 'class': 'savebar' });
+    var btn = el('button', { type: 'button', 'class': 'copy' }, c.saveAll.label);
+    var status = el('span', { 'class': 'status', role: 'status' });
+    btn.addEventListener('click', function () {
+      var parts = [], typedAny = false;
+      c.practices.forEach(function (p) {
+        if (c.saveAll.practices.indexOf(p.n) < 0) return;
+        var blocks = [];
+        p.cards.forEach(function (card) {
+          var t = cardText(card);
+          if (!t) return;
+          t.forEach(function (x) { blocks.push('[' + x.label + ']\n' + x.text); });
+          typedAny = true;
+        });
+        parts.push('■ 실습 ' + CIRC[p.n - 1] + ' ' + p.title + '\n' + (blocks.length ? blocks.join('\n\n') : '(아직 쓰지 않음)'));
+      });
+      if (!typedAny) {
+        status.setAttribute('data-kind', 'err');
+        status.textContent = '저장할 내용이 없습니다. 실습 빈칸을 먼저 채워 주세요.';
+        return;
+      }
+      saveText(c.saveAll, parts.join('\n\n'), status);
+    });
+    bar.appendChild(btn); bar.appendChild(status);
+    bar.appendChild(el('p', { 'class': 'cnote' }, '실습 ②와 ③에 쓴 내용이 파일 하나에 담깁니다. 공용 PC에서는 수업이 끝난 뒤 내려받은 파일을 지웁니다.'));
+    return bar;
+  }
+
   function buildCtrl(card, name) {
     var L = LISTS[name], cnt = listCount(name);
     var box = el('div', { 'class': 'listctl' });
@@ -788,11 +865,11 @@ function applyDerived(S, AUTO) {
     if (cnt <= L.min) minus.disabled = true;
     plus.addEventListener('click', function () {
       N[name] = cnt + 1; renderCards();
-      var ta = document.getElementById('f-' + card.id + '-' + name + '_' + (cnt + 1));
+      var ta = document.getElementById('f-' + card.id + '-' + name + '_' + (cnt + 1) + (L.pair ? '_k' : ''));
       if (ta) ta.focus();
     });
     minus.addEventListener('click', function () {
-      delete S[name + '_' + cnt]; N[name] = cnt - 1; renderCards();
+      delete S[name + '_' + cnt]; delete S[name + '_' + cnt + '_k']; N[name] = cnt - 1; renderCards();
     });
     box.appendChild(plus); box.appendChild(minus);
     return box;
@@ -885,6 +962,7 @@ function applyDerived(S, AUTO) {
     if (card.kind === 'steps') return buildStepCard(card);
     if (card.kind === 'check') return buildCheckCard(card);
     var lines = parseTemplate(card.t);
+    prefillNames(lines);
     var keys = [];
     lines.forEach(function (L) { L.segs.forEach(function (g) { if (g.t === 'blank' && keys.indexOf(g.key) < 0) keys.push(g.key); }); });
     var art = el('article', { 'class': 'card' });
