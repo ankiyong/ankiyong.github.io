@@ -496,6 +496,11 @@ var DATA = [
   ] }
 ];
 
+/* 3~7차시는 차시의 모든 실습을 한 파일로 저장한다. (2차시는 실습 ②·③만, 위 DATA에 따로 적음) */
+DATA.forEach(function (c) {
+  if (c.n >= 3) c.saveAll = { name: c.n + '차시_실습기록', heading: c.n + '차시 실습 기록', label: c.n + '차시 내용 txt로 저장' };
+});
+
 function parseTemplate(t) {
   var res = [];
   t.split('\n').forEach(function (raw) {
@@ -694,7 +699,7 @@ function applyDerived(S, AUTO) {
     }
     p.cards.forEach(function (card) { box.appendChild(buildCard(card)); });
     var c = chapter();
-    if (c.saveAll && c.saveAll.practices.indexOf(p.n) >= 0) box.appendChild(buildSaveAll(c));
+    if (c.saveAll && (!c.saveAll.practices || c.saveAll.practices.indexOf(p.n) >= 0)) box.appendChild(buildSaveAll(c));
     refreshAll();
   }
 
@@ -802,7 +807,21 @@ function applyDerived(S, AUTO) {
 
   /* 저장용: 카드 하나에 쓴 내용을 글로. 아무것도 쓰지 않았으면 null */
   function cardText(card) {
-    if (card.kind === 'check' || card.answer) return null;
+    if (card.answer) return null;
+    if (card.kind === 'check') {
+      var marked = false;
+      var rows = card.rows.map(function (row, i) {
+        return '- ' + row + ': ' + card.cols.map(function (col, j) {
+          var v = S[card.id + '_' + i + '_' + j];
+          if (v) marked = true;
+          return col + ' ' + (v || '-');
+        }).join(' / ');
+      });
+      var memo = card.lineKey ? val(S, card.lineKey) : '';
+      if (!marked && !memo) return null;
+      if (card.lineKey) rows.push('한 줄 정리: ' + (memo || '____'));
+      return [{ label: card.title, text: rows.join('\n') }];
+    }
     if (card.kind === 'steps') {
       var before = [], after = [], any = false;
       card.steps.forEach(function (st) {
@@ -833,8 +852,14 @@ function applyDerived(S, AUTO) {
     var status = el('span', { 'class': 'status', role: 'status' });
     btn.addEventListener('click', function () {
       var parts = [], typedAny = false;
+      applyDerived(S, AUTO);
       c.practices.forEach(function (p) {
-        if (c.saveAll.practices.indexOf(p.n) < 0) return;
+        if (c.saveAll.practices && c.saveAll.practices.indexOf(p.n) < 0) return;
+        /* 빈칸이나 선택 칸이 하나도 없는 실습(정해진 문장만 있는 실습)은 파일에 넣지 않는다 */
+        var hasInput = p.cards.some(function (card) {
+          return card.kind === 'steps' || card.kind === 'check' || (card.t && !card.answer && parseTemplate(card.t).some(function (L) { return L.segs.some(isBlank); }));
+        });
+        if (!hasInput) return;
         var blocks = [];
         p.cards.forEach(function (card) {
           var t = cardText(card);
@@ -852,7 +877,7 @@ function applyDerived(S, AUTO) {
       saveText(c.saveAll, parts.join('\n\n'), status);
     });
     bar.appendChild(btn); bar.appendChild(status);
-    bar.appendChild(el('p', { 'class': 'cnote' }, '실습 ②와 ③에 쓴 내용이 파일 하나에 담깁니다. 공용 PC에서는 수업이 끝난 뒤 내려받은 파일을 지웁니다.'));
+    bar.appendChild(el('p', { 'class': 'cnote' }, (c.saveAll.practices ? '실습 ②와 ③에 쓴 내용이' : '이 차시의 실습에 쓴 내용이') + ' 파일 하나에 담깁니다. 공용 PC에서는 수업이 끝난 뒤 내려받은 파일을 지웁니다.'));
     return bar;
   }
 
