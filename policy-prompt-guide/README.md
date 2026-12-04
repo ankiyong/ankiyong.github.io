@@ -3,7 +3,7 @@
 수강생에게 단계별 AI 프롬프트를 제공하는 GitHub Pages용 정적 웹페이지입니다. HTML5 UP의 Multiverse 사진 격자와 하단 메뉴를 참고하고, 사진 확대 기능을 단계별 프롬프트 창으로 교체했습니다.
 
 - 실습 페이지: https://ankiyong.github.io/policy-prompt-guide/
-- 공개 저장소: https://github.com/ankiyong/policy-prompt-guide
+- 위치: `ankiyong/ankiyong.github.io` 저장소의 `policy-prompt-guide/` 폴더
 
 ## 구성
 
@@ -36,15 +36,12 @@
 
 ## GitHub Pages 배포 및 업데이트
 
-공개 저장소 `ankiyong/policy-prompt-guide`의 `master` 브랜치 루트를 배포 소스로 사용합니다.
+강의 자료 통합 저장소 `ankiyong/ankiyong.github.io`의 `policy-prompt-guide/` 폴더가 배포 원본입니다. Pages 설정은 통합 저장소에서 한 번만 하며, 이 폴더에서 따로 할 설정은 없습니다.
 
-1. 수정한 배포용 파일을 저장소의 `master` 브랜치에 업로드하고 커밋합니다. 저장소 최상위에 `index.html`, `assets`, `images/steps`, `prompts.txt`, `README.md`, `LICENSE.txt`, `TEMPLATE_README.txt`가 위치하도록 폴더 구조를 유지하세요.
-2. 저장소의 **Settings → Pages → Build and deployment**에서 **Source → Deploy from a branch**, **Branch → master**, **폴더 → /(root)**로 설정합니다.
-3. 배포가 완료되면 https://ankiyong.github.io/policy-prompt-guide/ 에서 반영된 내용을 확인합니다. 해당 주소를 수강생에게 공유하면 됩니다.
+1. 수정한 배포용 파일을 통합 저장소의 `master` 브랜치에 커밋합니다. 이 폴더 바로 아래에 `index.html`, `assets`, `images/steps`, `prompts.txt`, `README.md`, `LICENSE.txt`, `TEMPLATE_README.txt`가 위치하도록 폴더 구조를 유지하세요.
+2. 배포가 완료되면 https://ankiyong.github.io/policy-prompt-guide/ 에서 반영된 내용을 확인합니다. 해당 주소를 수강생에게 공유하면 됩니다.
 
-기존 데모 JPG, 이미지 시안·원본을 담은 `output` 폴더, ZIP 파일은 배포에 포함하지 않습니다. `tests` 폴더의 Node.js 테스트는 로컬 검증용이며 현재 공개 저장소의 배포 파일에는 포함하지 않았습니다.
-
-공식 안내: https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
+기존 데모 JPG, 이미지 시안·원본을 담은 `output` 폴더, ZIP 파일은 배포에 포함하지 않습니다. `tests` 폴더의 Node.js 테스트는 로컬 검증용이며 이 폴더의 배포 파일에는 포함하지 않았습니다.
 
 ## 내용 수정
 
@@ -66,6 +63,6 @@
 - 템플릿 작성자: HTML5 UP / @ajlkn
 - 원본 라이선스: Creative Commons Attribution 3.0 Unported. `LICENSE.txt`와 `TEMPLATE_README.txt` 포함.
 - 현재 이미지: 각 단계의 의미를 표현하도록 AI로 생성한 일러스트 10개. 원본 PNG와 픽셀이 동일한 무손실 WebP로 저장했습니다. `prompts.js`의 단계 `id`와 이미지 파일명이 대응합니다.
-- 기존 `images/01.jpg`~`10.jpg`는 HTML5 UP Multiverse 공개 데모 이미지로 로컬 작업 폴더에만 보관하며, 공개 저장소와 배포 파일에서 제외했습니다. 현재 화면에서는 사용하지 않습니다. 원본 템플릿 안내의 Unsplash 크레딧은 유지했습니다.
+- 기존 `images/01.jpg`~`10.jpg`는 HTML5 UP Multiverse 공개 데모 이미지로 로컬 작업 폴더에만 보관하며, 이 폴더의 배포 파일에서 제외했습니다. 현재 화면에서는 사용하지 않습니다. 원본 템플릿 안내의 Unsplash 크레딧은 유지했습니다.
 - 변경 사항: 한국어 학습용 문안, 카드 구성, 접근성 있는 프롬프트 대화상자, 항목별 입력과 프롬프트 생성, 복사·탭·이전/다음 이동, 모바일 배치. 원본 jQuery 사진 확대 플러그인은 새 기능에 맞는 순수 JavaScript로 교체했습니다.
 - 원본의 별도 이미지·글꼴·스크립트 요청 없이 이 파일 묶음만으로 동작합니다. 사용 안내의 원본 사이트 링크는 클릭 시 외부 페이지로 이동합니다.

@@ -4,3 +4,8 @@
 _site
 Gemfile.lock
 *.code-workspace
+
+# 강의 빌드 부산물
+__pycache__/
+ai-work-lecture-day1/preview/
+ai-work-lecture-day1/.nojekyll

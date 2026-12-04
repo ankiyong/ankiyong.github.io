@@ -20,4 +20,4 @@ https://ankiyong.github.io/stock-investment-game/
 
 ## 배포
 
-GitHub Pages는 저장소 기본 브랜치의 루트 폴더를 게시합니다. 게임을 수정하려면 index.html을 업데이트합니다. 외부 라이브러리나 빌드 단계는 없습니다.
+이 폴더는 강의 자료 통합 저장소 `ankiyong/ankiyong.github.io`의 `stock-investment-game/`이며, `master` 브랜치에 커밋하면 위 주소에 게시됩니다. 게임을 수정하려면 이 폴더의 index.html을 업데이트합니다. 외부 라이브러리나 빌드 단계는 없습니다.

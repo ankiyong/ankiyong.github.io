@@ -24,6 +24,7 @@
 - `assets/forms/`: 실습용 보고서 양식(`form1.hwpx`, `form2.hwp`)
 - `assets/skills/hwpx-writer/`: 수업에서 쓰는 hwpx-writer 스킬
 - `assets/video/`, `assets/*.png`, `assets/*.webp`: 장표에 쓰는 영상과 이미지
+- `src/`: 페이지를 만드는 빌드 스크립트와 원고. 아래 '내용 수정' 참고
 - `robots.txt`: 검색 수집 차단 설정(`Disallow: /`). 사이트 최상위가 아닌 폴더 안에 있어서 검색 엔진이 읽지 않습니다.
 
 ## 강사 슬라이드쇼 조작
@@ -40,4 +41,23 @@
 
 ## 내용 수정
 
-이 폴더의 HTML은 빌드 결과물이라 직접 고치지 않습니다. 원본은 기존 저장소 `ankiyong/ai-work-lecture-day1`의 `src/`에 있고, 거기서 `python src/build.py`로 다시 만든 `docs/` 내용을 이 폴더에 덮어씁니다.
+`index.html`, `instructor/`, `v2/`, `v3/`의 HTML은 빌드 결과물이라 직접 고치지 않습니다. `src/`를 고친 뒤 이 폴더에서 다시 생성합니다.
+
+```bash
+python src/build.py
+```
+
+| 파일 | 내용 |
+| --- | --- |
+| `src/config.py` | 양식 파일, 영상·랭킹 사이트 주소, 수치 기준 시점 |
+| `src/content_a.py` | 도입, 모듈 01·02·04 |
+| `src/content_b.py` | 모듈 07·09·10 |
+| `src/content_c.py` | 프롬프트 실습 모듈 03·05·06·08 |
+| `src/content_v2.py` | 개정안 v2에서 바꾼 모듈 03·05·06·07·08 |
+| `src/content_v3.py`, `src/content_p.py` | 실습 개정안 v3의 구성 순서와 실습 내용 |
+| `src/builder.py` | 네 칸 프롬프트 입력 부품 (1 빈칸 채우기, 2 칸 채우기, 3 직접 설계) |
+| `src/motion.py`, `src/slides.css` | 슬라이드 도식과 애니메이션 |
+
+`Sec(..., role="i")`로 표시한 내용은 강사 슬라이드에만 나옵니다.
+
+예전에는 저장소의 `docs/`에 결과물을 만들었지만, 통합 저장소로 옮기면서 이 폴더에 바로 만들도록 출력 경로를 바꿨습니다. `build_practice.py`와 `build_info.py`가 만드는 미리보기(`preview/`)는 커밋되지 않습니다.

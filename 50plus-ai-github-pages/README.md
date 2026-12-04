@@ -20,7 +20,7 @@
 - `resume-example.html`: 수업용 가상 인물 김서연의 자기소개·이력서 완성 예시
 - `assets/resume-example.pdf`: 완성 예시와 실습장에서 내려받는 원본 이력서 PDF (2쪽)
 - `assets/`: 공통 글꼴, 글꼴 라이선스, 실습용 PDF
-- `.nojekyll`: 정적 파일 게시 설정
+- 정적 파일 게시 설정(`.nojekyll`)은 통합 저장소 최상위에 하나만 있습니다.
 
 표지에서 ‘수업 시작하기’를 누르면 강사소개가 열립니다. 첨부된 강사소개 PDF의 7페이지를 원래 순서대로 보여주며, 다음 버튼과 포인터로 한 단계씩 넘깁니다. 소개가 끝나면 기존 수업 내용으로 이어집니다. 강사소개는 강사용 강의안에만 포함됩니다.
 
@@ -91,7 +91,7 @@ Stitch 사용 안내는 생성·수정·전달의 개념과 요청문을 도식�
 
 ## 게시
 
-HTML 파일과 assets 폴더를 저장소 루트에 함께 둡니다. 현재 저장소는 master 브랜치의 루트에서 GitHub Pages를 게시합니다. 수정한 파일을 커밋하면 자동으로 배포합니다.
+HTML 파일과 assets 폴더를 이 폴더(`50plus-ai-github-pages/`) 바로 아래에 함께 둡니다. 이 폴더는 강의 자료 통합 저장소 `ankiyong/ankiyong.github.io`에 있으며, `master` 브랜치에 커밋하면 https://ankiyong.github.io/50plus-ai-github-pages/ 에 자동으로 배포됩니다.
 
 ## 강의안 열기
 
