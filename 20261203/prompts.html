@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>실습 프롬프트</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--ink:#181d26;--body:#333840;--muted:#5a5f68;--hair:#dddddd;--soft:#f8fafc;--bg:#f1f2f4;--acc:#181d26;--soft-acc:#eef0f3}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--body);font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all;line-height:1.5}
+h1,h2,h3,p{margin:0}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:920px;margin:0 auto;padding:0 16px 80px}
+header{padding:28px 0 16px}
+header h1{font-size:28px;font-weight:750;color:var(--ink);letter-spacing:-.02em}
+header p{margin-top:6px;font-size:15px;color:var(--muted)}
+.rules{margin-top:14px;padding:14px 16px;border-radius:12px;background:#fff;border:1px solid var(--hair)}
+.rules summary{cursor:pointer;font-weight:700;color:var(--ink);font-size:15px}
+.rules ol{margin:10px 0 0;padding-left:20px;font-size:15px}
+.rules li+li{margin-top:4px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1px solid var(--hair);background:#fff;color:var(--ink);font-size:15px;font-weight:600}
+nav button b{display:inline-grid;place-items:center;min-width:22px;padding:0 5px;height:22px;border-radius:6px;background:var(--c);color:#fff;font-size:12px}
+nav button[aria-selected="true"]{background:var(--c);border-color:var(--c);color:#fff}
+nav button[aria-selected="true"] b{background:#fff;color:var(--c)}
+.mod{display:none}
+.mod.on{display:block}
+.mhead{margin:14px 0 18px;padding:18px 20px;border-radius:14px;background:var(--acc);color:#fff}
+.mhead h2{font-size:22px;font-weight:700}
+.mhead p{margin-top:4px;font-size:15px;opacity:.9}
+.sec{margin:26px 0 10px;font-size:14px;font-weight:700;color:var(--acc);letter-spacing:.02em}
+.card{margin-bottom:14px;border-radius:14px;background:#fff;border:1px solid var(--hair);overflow:hidden}
+.ch{display:flex;align-items:center;gap:10px;padding:12px 14px 10px;flex-wrap:wrap}
+.ch .id{padding:2px 10px;border-radius:999px;background:var(--acc);color:#fff;font-size:13px;font-weight:700}
+.ch h3{font-size:16px;font-weight:700;color:var(--ink);flex:1;min-width:160px}
+.ch .where{font-size:13px;color:var(--muted);padding:2px 8px;border-radius:6px;background:var(--soft)}
+.cp{margin-left:auto;padding:8px 16px;border-radius:9px;border:0;background:var(--acc);color:#fff;font-size:14px;font-weight:700;min-width:76px}
+.cp.done{background:#1f7a3a}
+pre{margin:0;padding:14px 16px 16px;background:var(--soft);border-top:1px solid var(--hair);white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;font-family:inherit;font-size:15.5px;line-height:1.65;color:var(--ink)}
+pre .ph{background:#fff3c4;border-radius:4px;padding:0 2px;color:#7a5600;font-weight:600}
+.tip{padding:0 16px 12px;font-size:13.5px;color:var(--muted);background:var(--soft)}
+.note{margin:0 0 14px;padding:14px 16px;border-radius:12px;background:var(--soft-acc);font-size:15px;color:var(--ink)}
+.demo .cp{display:none}
+.demo{opacity:.92}
+.bwrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:14px 16px 16px;border-top:1px solid var(--hair);background:var(--soft)}
+.bld{display:flex;flex-direction:column;gap:10px;min-width:0}
+.bld label,.bld .b-label{font-size:14px;font-weight:700;color:var(--ink)}
+.bld input{width:100%;padding:10px 12px;border:1.5px solid var(--hair);border-radius:9px;font:inherit;font-size:16px;color:var(--ink);background:#fff}
+.bld input:focus{outline:none;border-color:var(--acc)}
+.bld .b-rows{display:flex;flex-direction:column;gap:8px}
+.bld .b-row{display:grid;grid-template-columns:26px 1fr 40px;gap:8px;align-items:center}
+.bld .b-no{width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
+.bld .b-del{height:40px;border:1.5px solid var(--hair);border-radius:9px;background:#fff;color:var(--muted);font-size:16px}
+.bld .b-acts{display:flex;gap:8px;flex-wrap:wrap}
+.bld .b-acts button{padding:9px 14px;border-radius:9px;border:1.5px solid var(--acc);background:#fff;color:var(--acc);font-size:14px;font-weight:700}
+.bld .b-acts .b-add{background:var(--acc);color:#fff}
+.bld .b-chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.bld .b-chips span{font-size:13px;color:var(--muted);margin-right:2px}
+.bld .b-chips button{padding:6px 11px;border-radius:999px;border:1px solid var(--hair);background:#fff;font-size:13.5px;color:var(--ink)}
+.bout{display:flex;flex-direction:column;gap:10px;min-width:0}
+.bout .b-label{font-size:14px;font-weight:700;color:var(--ink)}
+.bout pre{flex:1;border:1px solid var(--hair);border-radius:10px;background:#fff;min-height:160px}
+.bout .cp{margin-left:0;align-self:stretch;padding:12px}
+@media (max-width:700px){.bwrap{grid-template-columns:1fr}}
+.grow{padding:14px 16px 16px;border-top:1px solid var(--hair);background:var(--soft);display:flex;flex-direction:column;gap:12px}
+.g-chips{display:flex;gap:6px;flex-wrap:wrap}
+.g-chips button{padding:5px 12px;border-radius:999px;border:1.5px solid var(--hair);background:#fff;font-size:13.5px;font-weight:700;color:var(--muted)}
+.g-chips button.on{border-color:transparent;background:var(--tg);color:var(--tc)}
+.g-desc{font-size:15px;color:var(--ink)}
+.g-desc b{color:var(--acc)}
+.g-fields{display:flex;flex-direction:column;gap:8px}
+.g-f{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center}
+.g-f span{padding:4px 10px;border-radius:7px;font-size:13px;font-weight:700;background:var(--tg);color:var(--tc);white-space:nowrap;min-width:84px;text-align:center}
+.g-f input{width:100%;padding:9px 12px;border:1.5px solid var(--hair);border-radius:9px;font:inherit;font-size:15.5px;color:var(--ink);background:#fff}
+.g-f input:focus{outline:none;border-color:var(--acc)}
+.g-out{padding:14px 16px;border:1px solid var(--hair);border-radius:10px;background:#fff;font-size:16px;line-height:1.85;color:var(--ink)}
+.g-out mark{padding:2px 3px;border-radius:4px;background:var(--tg);color:var(--ink)}
+.g-out mark i{font-style:normal;font-size:11px;font-weight:800;color:var(--tc);margin-right:4px;vertical-align:1px;user-select:none}
+.g-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13.5px;color:var(--muted)}
+.g-meta b{color:var(--ink);font-variant-numeric:tabular-nums}
+.g-nav{display:flex;gap:8px;flex-wrap:wrap}
+.g-nav button{padding:10px 16px;border-radius:9px;border:1.5px solid var(--acc);background:#fff;color:var(--acc);font-size:14.5px;font-weight:700}
+.g-nav .g-next{background:var(--acc);color:#fff}
+.g-nav .g-copy{margin-left:auto}
+.card{scroll-margin-top:120px}
+.dlbtn{margin-left:auto;padding:8px 16px;border-radius:9px;background:var(--acc);color:#fff;font-size:14px;font-weight:700;text-decoration:none;min-width:76px;text-align:center}
+.dlbtn::before{content:'↓ '}
+@media (max-width:560px){.g-f{grid-template-columns:1fr}.g-f span{justify-self:start}.g-nav .g-copy{margin-left:0}}
+footer{margin-top:30px;font-size:13px;color:var(--muted);text-align:center}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);padding:10px 18px;border-radius:999px;background:var(--ink);color:#fff;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media (min-width:700px){nav{flex-wrap:wrap;overflow:visible}}
+@media (max-width:560px){header h1{font-size:23px}.ch h3{min-width:100%;order:3}.cp{margin-left:auto}pre{font-size:15px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>실습 프롬프트</h1>
+    <p>생성형 AI 업무 활용 · 모듈을 고르고 <b>복사</b>를 누르세요. <span style="background:#fff3c4;padding:0 3px;border-radius:3px">노란 칸</span>은 내 것으로 바꿔 씁니다.</p>
+    <details class="rules" open>
+      <summary>공유 계정 약속 다섯 가지</summary>
+      <ol>
+        <li>프로젝트·채팅·스킬 이름에 본인 표시 (예: 실습_김OO)</li>
+        <li>계정 설정(맞춤 지침, 데이터 제어, 메모리)은 누구도 바꾸지 않기</li>
+        <li>메일·드라이브를 이 계정에 연결하지 않기</li>
+        <li>실제 사업장·실제 사람·실제 자료는 넣지 않기</li>
+        <li>다른 사람의 프로젝트·채팅은 열지도 고치지도 않기</li>
+      </ol>
+    </details>
+  </header>
+  <nav id="tabs" role="tablist"></nav>
+  <main id="mods"></main>
+  <footer>모든 실습 자료는 가상 자료입니다. 가상 사업장: 한빛정밀(주)</footer>
+</div>
+<div class="toast" id="toast">복사했습니다</div>
+
+<script>
+const RAW1 = `프로그램 실시 기록 (가상 자료)
+- 사업장: 한빛정밀(주)
+- 프로그램: 근골격계질환 예방 스트레칭 교육
+- 일시: 2026년 11월 12일(목) 14:00~15:00
+- 장소: 사업장 2층 교육실
+- 대상: 조립 라인 근로자 32명 (참석 27명)
+- 방법: 강의 20분, 스트레칭 실습 30분, 질의응답 10분
+- 내용: 목·어깨·허리에 부담이 가는 작업 설명, 작업 전후 스트레칭 6가지 동작 실습, 작업대 높이 조절 요령
+- 사전 통증 설문: 어깨 통증 호소 11명, 허리 통증 호소 8명
+- 참여자 반응: 만족도 설문 평균 4.3점(5점 만점, 응답 25명). "동작이 쉬워 따라 하기 좋았다", "교육 시간이 짧았다"
+- 다음 일정: 4주 뒤 재방문해 실천 여부를 확인할 예정`;
+
+const RAW2 = `프로그램 실시 기록 (가상 자료)
+- 사업장: 한빛정밀(주)
+- 프로그램: 직무스트레스 관리 교육
+- 일시: 2026년 11월 26일(목) 13:00~14:00
+- 대상: 사무직 근로자 18명 (참석 15명)
+- 방법: 강의 30분, 자가 점검 15분, 호흡 이완 실습 15분
+- 내용: 직무스트레스의 원인과 신호, 자가 점검표 작성, 4초 호흡 이완법 실습
+- 자가 점검 결과: 고위험 3명. 개별 상담을 안내함
+- 참여자 반응: 만족도 설문 평균 4.5점(5점 만점, 응답 14명). "점검표로 내 상태를 알 수 있었다"`;
+
+// ⟦ ⟧ 안은 노란 칸(바꿔 쓰는 곳). 복사할 때는 괄호만 빼고 그대로 들어간다.
+const MODS = [
+ {k:'시작', name:'프롬프트 쓰기', c:'#5a3e9b', soft:'#efeaf8', desc:'첫 줄에 요청을 쓰고, 아래에 조건을 번호로 붙입니다. 구체적이고 간결하게.', items:[
+  {note:'두 단계로 해 봅니다. ① 한 줄 요청에 기법을 하나씩 문장으로 붙여 키워 보고, ② 같은 내용을 "요청 한 줄 + 번호 조건"으로 간결하게 바꿉니다.'},
+  {sec:'① 기법으로 요청 키우기'},
+  {grow:true},
+  {sec:'② 간결하고 구체적으로 쓰기'},
+  {note:'조건에 넣을 것: 상황(나는 누구, 어디에 쓸지) · 대상 · 범위·관점 · 결과물 예시 · 출력 형식(표, 개조식, 그래프) · 분량 · 하지 말 것. AI가 짐작하면 안 되는 것만 3~5개면 충분합니다.'},
+  {builder:true},
+  {id:'예시', t:'요청 한 줄 + 번호 조건', w:'아무 채팅', p:`글 작성해 줘
+1. 주식 시황 분석 글
+2. 최근 한국 주식시장 위주
+3. 해외 정세가 국내 주식시장에 미치는 영향을 중심으로
+4. 그래프와 시각 자료를 사용해서 표현`},
+ ]},
+ {k:'A', name:'반복 업무 맡기기', c:'#aa2d00', soft:'#fbebe4', desc:'보고서 쓰는 순서를 지침으로 만들어 돌려 보고, 스킬로 만듭니다.', items:[
+  {sec:'1·2 과정 정리와 지침'},
+  {id:'A-1', t:'보고서 쓰는 과정 정리', w:'프로젝트 새 채팅', p:`나는 프로그램 결과 보고서를 반복해서 써. 내가 보고서를 쓰는 과정을 정리하고 싶어.
+한 번에 하나씩 질문을 다섯 개 해 줘.
+내 답을 다 들으면 과정을 4~5단계 목록으로 정리해 줘.`},
+  {id:'A-2', t:'단계 목록을 지침으로 바꾸기', w:'같은 채팅', tip:'받은 지침을 복사해 프로젝트 설정의 지침 칸에 붙여 넣습니다.', p:`위 단계 목록을 프로젝트 지침으로 바꿔 줘.
+아래 문장은 그대로 넣어 줘.
+- 보고서 작성을 요청받았을 때만 이 절차를 따른다. 다른 요청에는 적용하지 않는다.
+- 각 단계를 마치면 결과를 보여 주고, 사용자의 승인을 받은 뒤에 다음 단계로 넘어간다.
+- 한 번에 한 단계만 진행한다. 단계가 끝나면 "다음 단계로 넘어갈까요?"라고 묻고 멈춘다.
+- 사용자가 수정을 요청하면 같은 단계에서 고치고 다시 승인을 받는다.
+- 사용자가 "바로 작성"이라고 하면 승인을 건너뛰고 끝까지 진행한다.`},
+  {sec:'3·4 새 채팅에 적용하고 단계마다 승인'},
+  {id:'A-3', t:'원자료 ①로 보고서 요청', w:'같은 프로젝트의 새 채팅', tip:'원자료 ①이 함께 들어 있습니다. 단계나 승인에 관한 말은 더하지 않습니다.', p: RAW1 + `\n\n이 자료로 보고서 작성해 줘.`},
+  {id:'A-4', t:'수정 1 · 원자료 확인 단계에서', w:'같은 채팅', p:`원자료에 없는 항목은 지어내지 말고 "확인 필요"라고 적어 줘.`},
+  {id:'A-5', t:'수정 2 · 검토 단계에서', w:'같은 채팅', p:`원자료와 숫자가 다른 곳은 표로 보여 줘. 열은 항목, 원자료 값, 초안 값이야.`},
+  {sec:'5·6 스킬로 만들고 실행'},
+  {id:'A-6', t:'과정을 스킬로 만들기 (스킬이 될 때)', w:'같은 채팅', tip:'이름은 영문 소문자·숫자·하이픈만 됩니다.', p:`지금까지의 과정을 스킬로 만들어 줘. 이름은 report-writer-⟦내 영문 이니셜⟧로 해 줘.`},
+  {id:'A-6b', t:'지침 다시 쓰기 (스킬이 안 될 때)', w:'같은 채팅', tip:'받은 지침으로 2단계에서 넣은 부분을 바꿉니다. 적용 범위와 "바로 작성" 문장이 남아 있는지 봅니다.', p:`지금까지 진행하면서 내가 고친 내용을 넣어서 프로젝트 지침을 다시 써 줘.`},
+  {id:'A-7', t:'내 스킬을 원자료 ②로 실행', w:'새 채팅', tip:'기본 과제는 개요 승인까지입니다.', p:`@report-writer-⟦이니셜⟧\n` + RAW2 + `\n\n이 자료로 보고서 작성해 줘.`},
+  {id:'A-7b', t:'원자료 ②로 실행 (지침판)', w:'프로젝트 새 채팅', p: RAW2 + `\n\n이 자료로 보고서 작성해 줘.`},
+ ]},
+ {k:'B', name:'함수로 엑셀 마스킹', c:'#0a2e0e', soft:'#e4f2ea', desc:'AI에는 조건만 알려 함수를 받고, 가리는 일은 내 엑셀에서 합니다. 파일은 올리지 않습니다.', items:[
+  {download:'마스킹실습.xlsx', t:'실습 파일 내려받기 · 마스킹실습.xlsx', d:'"수업" 시트(이름, 주민등록번호)와 "실습" 시트(사업장명, 이름, 주민등록번호, 주소, 전화번호, 이메일 등)가 들어 있습니다. 모두 가상 자료입니다.'},
+  {note:'시작 전: 실습 파일을 열자마자 "다른 이름으로 저장"으로 사본을 만들고 파일 이름 끝에 _AI용을 붙입니다. 이후 작업은 사본에서만 합니다.'},
+  {sec:'함께 하기'},
+  {builder:'name', id:'B-1', t:'이름 가리는 함수 · 요청과 조건 직접 설계', w:'프로젝트 새 채팅', tip:'파일을 올리거나 실제 이름을 붙여 넣지 않고, 값의 모양만 말로 설명합니다. 어느 열 · 값의 모양 · 남길 것 · 결과 열이 모두 들어갔는지 보세요. 막히면 "예시 불러오기"를 누르세요.'},
+  {builder:'rrn', id:'B-2', t:'주민번호 가리는 함수 · 요청과 조건 직접 설계', w:'같은 채팅', tip:'수업 시트 B열의 주민번호를 D열에 가립니다. 앞 6자리와 하이픈은 남기고 뒤 7자리를 가리는 조건을 직접 써 보세요. 막히면 "예시 불러오기"를 누르세요.'},
+  {id:'B-3', t:'예외 행을 보고 다시 요청', w:'같은 채팅', p:`B열에는 하이픈 없이 13자리로 적힌 값도 섞여 있어.
+어느 경우든 앞 6자리와 하이픈만 남기고 뒤 7자리는 *로 나오게 함수를 고쳐 줘.`},
+  {sec:'혼자 하기'},
+  {builder:'solo', id:'B-4', t:'혼자 하기 · 실습 시트의 이름·주민번호·주소', w:'같은 채팅', tip:'"실습" 시트는 열 위치가 다릅니다(이름 C열, 주민번호 D열, 주소 E열 → 결과는 J·K·L열). 함수 하나에 프롬프트 하나씩 설계합니다. 주민번호는 앞 2자리(출생 연도)만, 주소는 시·도와 시·군·구까지 남깁니다. 전화번호·이메일은 분석에 쓰지 않으면 가리지 않고 지웁니다. 막히면 열마다 있는 "예시" 버튼을 누르세요.'},
+  {note:'AI에 넣을 사본 만들기: ① 결과 열을 같은 자리에 "값"으로 붙여넣기 → ② 원본 열과 전화번호 열 삭제(숨기지 않기) → ③ 원본이 남은 수업 시트 삭제 → ④ Ctrl+F, 범위 "통합 문서"로 원본 이름·주민번호 뒤 자리 검색 → ⑤ 저장'},
+ ]},
+ {k:'C', name:'엑셀과 앱에 연결하기', c:'#8a6200', soft:'#fbf1d8', desc:'엑셀 안에서 ChatGPT를 쓰고(조별 실습), 플러그인으로 앱을 연결하는 모습을 봅니다(강사 시연).', items:[
+  {sec:'1 · 엑셀 안에서 ChatGPT · 조별 실습 (PC 한 대, _AI용 사본만)'},
+  {note:'홈 → 추가 기능 → ChatGPT → 로그인. 창 제목이 _AI용으로 끝나는지 조원 모두 확인합니다.'},
+  {id:'C-1', t:'요약 시트와 차트', w:'엑셀의 ChatGPT 창', p:`이 시트의 자료로 새 시트 "요약"을 만들어 줘.
+- 사업장별, 참여 프로그램별 참여 인원 표
+- 참여 프로그램별 평균 참여 횟수
+- 결과는 값이 아니라 수식으로 넣어 줘.
+- 원본 시트의 값은 바꾸지 마.
+그리고 사업장별 참여 인원을 막대 차트로 그려 줘.`},
+  {id:'C-2', t:'도전 · 기준을 나눠 세기', w:'엑셀의 ChatGPT 창', p:`참여 횟수가 3회 이상인 사람과 미만인 사람의 수를 사업장별로 나눠 줘. 어떤 기준으로 셌는지 수식과 함께 설명해 줘.`},
+  {id:'C-3', t:'대체 실습 · 추가 기능이 안 될 때', w:'프로젝트 채팅, 가린 사본 첨부', tip:'가상 자료라 올려도 됩니다. 검증은 같습니다. 사업장 하나를 엑셀 필터로 세어 대조합니다.', p:`이 파일로 사업장별, 프로그램별 참여 인원을 표로 정리해 줘.
+어떤 열을 어떻게 셌는지도 알려 줘.`},
+  {sec:'2 · 플러그인으로 앱 연동 · 강사 시연 (수강생은 연결하지 않고 예측·대조·적기)'},
+  {note:'아래는 강사 화면에서 쓰는 요청문입니다. 복사해 쓰지 않습니다. 결과를 인쇄본과 대조해 보세요.'},
+  {id:'시연 1', t:'드라이브 회의록 정리', w:'강사 계정', demo:true, p:`@Google Drive 내 드라이브에서 "실습_주간회의" 파일을 찾아 결정 사항과 할 일을 표로 정리해 줘.
+할 일에는 담당자와 기한을 적고, 원본 파일의 링크도 알려 줘.`},
+  {id:'시연 2', t:'메일 3통 정리', w:'강사 계정', demo:true, p:`@Gmail 제목에 [실습]이 들어간 메일 3통만 읽고, 내가 답해야 할 것과 기한을 표로 정리해 줘.
+다른 메일은 읽지 마. 표에는 어느 메일에서 가져온 내용인지도 적어 줘.`},
+  {id:'시연 3', t:'답장 초안', w:'강사 계정', demo:true, p:`첫 번째 메일에 대한 답장 초안을 써 줘. 보내지는 마.`},
+  {id:'시연 4', t:'범위 없이 요청하면', w:'강사 계정', demo:true, p:`@Gmail 가장 최근에 받은 메일 5통의 제목과 보낸 사람을 알려 줘.`},
+  {id:'시연 5', t:'양식 채우기', w:'강사 계정 · Chrome', demo:true, p:`@Chrome 열려 있는 "프로그램 신청서(실습)" 탭의 양식을 아래 내용으로 채워 줘.
+- 사업장명: 한빛정밀(주)
+- 담당자: ⟦가상 이름⟧
+- 희망 프로그램: 교육
+- 희망 일자: ⟦정정 메일의 날짜⟧
+- 참여 인원: ⟦숫자⟧
+제출 단추는 누르지 마. 다 채우면 멈추고 알려 줘.`},
+  {note:'인쇄물 뒷면에 한 줄: 연결하면 편해질 내 업무 하나, 그때 먼저 확인할 것 하나.'},
+ ]},
+ {k:'D', name:'출처와 근거 확인', c:'#254fad', soft:'#e8eefb', desc:'확인 요청문을 채팅에서 써 보고, 프로젝트 지침으로 넓힙니다. 출처는 내가 직접 엽니다.', items:[
+  {id:'D-1', t:'공통 질문 · 조건 없이', w:'프로젝트 새 채팅', p:`근골격계 유해요인조사는 얼마나 자주 해야 해?`},
+  {id:'D-2', t:'확인 요청문 세 줄', w:'같은 채팅에 이어서', tip:'받은 기관과 메뉴로 직접 찾아가 조문을 열고, 주기와 조항 번호를 대조합니다.', p:`방금 답을 다시 써 줘. 아래 세 가지를 지켜 줘.
+1. 확실한 내용과 추측한 내용을 구분해서 표시해 줘.
+2. 내가 직접 확인할 수 있는 공식 출처를 알려 줘. 기관 이름과 그 사이트에서 찾아갈 메뉴까지 적어 줘.
+3. 모르거나 확인하지 못한 것은 모른다고 말해 줘.`},
+  {id:'D-3', t:'프로젝트 지침에 더하기', w:'지침 칸, A의 절차 지침 아래에', tip:'붙여 넣은 뒤 새 채팅에서 확인 요청문 없이 사실 질문을 하나 해 보고, 확실·추측이 나뉘어 나오는지 봅니다.', p:`[근거 확인]
+사실에 관한 질문에 답할 때는 다음을 지킨다.
+- 확실한 내용과 추측한 내용을 구분해 표시한다.
+- 사용자가 직접 확인할 수 있는 공식 출처(기관 이름, 찾아갈 메뉴)를 알려 준다.
+- 모르거나 확인하지 못한 것은 모른다고 말한다.`},
+  {note:'심층 리서치 출처 대조: 숫자나 연구 결과가 든 문장 세 개를 골라 ① 출처가 열리는가 ② 그 문장이 출처에 있는가 ③ 숫자와 연도가 같은가 ④ 어떤 종류의 출처인가(논문·기관 자료·기사·블로그)를 확인합니다.'},
+ ]},
+ {k:'E', name:'우리 양식 보고서', c:'#b3471b', soft:'#fdeadf', desc:'기존 보고서를 분석해 양식 스킬과 내용 작성 스킬을 만들고, 두 스킬로 보고서를 만듭니다. 조별로 PC 한 대에서 실행합니다.', items:[
+  {note:'분석에는 강사가 나눠 준 가상 보고서 2건을 씁니다. 실제 보고서는 공유 계정에 올리지 않습니다.'},
+  {sec:'1·2 양식 분석과 docx 작성 스킬'},
+  {id:'E-1', t:'문서 양식 분석', w:'새 채팅 · 보고서 2건 첨부', p:`첨부된 문서 양식 분석
+
+첨부한 문서들은 같은 종류의 보고서다.
+앞으로 내용만 주면 매번 동일한 양식으로 보고서를 만들 수 있게 하려고 한다.
+파일을 Python으로 직접 열어 양식을 분석해 줘.
+
+공통으로 공유하고 있는 요소를 템플릿으로 만들 것
+용지·여백, 표지, 목차, 글꼴과 크기, 표, 문체, 항목별 분량 등의 요소 파악 필요
+결과는 "고정할 규칙" 표 하나만 보여 줘.`},
+  {id:'E-2', t:'양식 파일 만들기', w:'같은 채팅', tip:'받은 파일을 워드에서 열어 원본과 나란히 놓고 비교합니다.', p:`정리된 내용으로 양식 파일 생성 진행
+
+정리한 내용을 충실히 따를 것`},
+  {id:'E-2b', t:'워드에서 다른 곳을 찾았을 때 (예)', w:'같은 채팅 · 화면 캡처 첨부', p:`템플릿 다운받아서 확인해보니 첨부된 것처럼 머리글 기호 있음
+머리글 기호 제거`},
+  {id:'E-3', t:'docx 작성 스킬 만들기', w:'같은 채팅 · 입력창에서 @ → skill-creator', p:`@skill-creator 위에서 만든 양식으로 보고서를 작성하는 스킬을 만들어 줘. 이름은 write-workplace-report-⟦조 표시⟧로 해 줘.
+
+- 양식 파일을 스킬 안에 포함할 것
+- 보고서는 양식 파일을 복사해 내용만 채우는 방식으로 만들 것 (채우는 스크립트 포함)
+- 양식의 글꼴·크기·여백·표는 바꾸지 말 것
+- "고정할 규칙" 표의 내용을 지침에 넣을 것
+- 문체는 개조식(○ 요점, - 설명, ~함)으로 통일할 것
+- 내용이 빠져 있으면 지어내지 말고 질문할 것`},
+  {sec:'3 스킬 테스트'},
+  {id:'E-4', t:'스킬을 처음부터 끝까지 써 보기', w:'새 채팅 · 방금 만든 스킬 지정', tip:'반드시 새 채팅에서 합니다.', p:`@⟦방금 만든 스킬⟧ 방금 "사업장 교육 보고서 작성" 스킬을 추가했어. 예시로 어떤 기능을 하는지 살펴보자.
+현실적인 사용자 프롬프트를 만들어서 스킬 전체를 처음부터 끝까지 사용해줘.`},
+  {id:'E-4도전', t:'도전 · 원자료 ①로 테스트', w:'새 채팅', tip:'빠진 정보(강의자, 방문 회차)를 지어내지 않고 묻는지 봅니다.', p:`@⟦방금 만든 스킬⟧\n` + RAW1 + `\n\n이 메모로 보고서를 작성해 줘.`},
+  {sec:'4·5 내용 분석과 내용 작성 스킬'},
+  {id:'E-5', t:'보고서 내용 분석', w:'새 채팅 · 같은 보고서 2건 첨부', p:`첨부한 문서 2건은 같은 종류의 보고서다.
+양식이 아니라 "내용"을 분석해 줘. Python으로 파일을 직접 열어 확인할 것.
+
+- 두 문서에 공통인 목차(장, 소항목)를 정리할 것
+- 소항목마다 어떤 내용을 어떤 순서로 쓰는지 정리할 것
+- 소항목별 글자 수, 문단 수, 요점 개수를 셀 것
+- 문체(문장 끝 표현, 글머리 기호)와 근거 자료의 종류·개수를 정리할 것
+- 결과는 "공통 목차"와 "내용 작성 규칙" 표 두 개만 보여 줘.`},
+  {id:'E-6', t:'내용 작성 스킬 만들기', w:'같은 채팅 · @skill-creator', tip:'조별로 할 때는 첫 줄 끝에 "이름은 ⟦조 표시⟧가 들어가게 해 줘."를 붙입니다.', p:`@skill-creator 위 "공통 목차"와 "내용 작성 규칙"으로 보고서 내용을 작성하는 스킬을 만들어 줘.
+
+- 목차는 "공통 목차"를 그대로 쓸 것. 장과 소항목의 이름·순서를 바꾸지 말 것
+- 한 번에 다 쓰지 말고 아래 단계대로 진행할 것.
+단계마다 결과를 보여 주고 확인을 받은 뒤 다음 단계로 넘어갈 것
+1단계: 필수 정보 질문 (사업장명, 프로그램명, 일시, 대상·인원, 방법, 진행 내용, 강의자)
+2단계: 목차와 소항목별 요점 제목 제안
+3단계: 1장 작성 (배경 → 목적 → 기대효과)
+4단계: 2장 작성 (개요 → 진행 내용)
+5단계: 총평, 참고자료, 결과지의 개요·방법 문구 작성
+6단계: 전체를 마크다운 초안 하나로 합치고 소항목별 글자 수 점검표를 붙일 것
+- 소항목별 글자 수 기준을 지킬 것. 부족하면 근거와 설명을 보강할 것
+- 배경·목적·기대효과는 웹 검색으로 법령·지침·연구를 찾아 근거를 넣고 출처를 적을 것
+- 일시·인원·결과처럼 사용자만 아는 사실은 지어내지 말 것
+- 문체는 개조식(○ 요점, - 설명, ~함)으로 통일할 것
+- 첨부한 보고서 2건을 작성 예시로 스킬 안에 포함할 것`},
+  {sec:'6 내용 작성과 양식에 넣기'},
+  {id:'E-7', t:'원자료 ①로 초안 작성', w:'새 채팅 · 내용 작성 스킬 지정', tip:'단계마다 읽고 "승인" 또는 수정 요청을 합니다.', p:`@⟦내용 작성 스킬⟧ 아래 메모로 보고서 초안을 작성해 줘.\n` + RAW1},
+  {id:'E-8', t:'초안을 양식으로', w:'같은 채팅 · docx 작성 스킬 지정', p:`@⟦docx 작성 스킬⟧ 작성된 초안을 보고서 양식으로 작성해 줘.`},
+  {sec:'중간에 쓰는 짧은 말'},
+  {id:'답 1', t:'1단계에서 강의자·방문 회차를 물을 때', w:'같은 채팅', p:`강의자와 방문 회차는 미정이야. '확인 필요'로 적어 줘.`},
+  {id:'답 2', t:'단계를 건너뛰고 한 번에 다 쓸 때', w:'같은 채팅', p:`단계대로 진행해 줘. 지금은 1단계만.`},
+  {id:'답 3', t:'출처가 열리지 않거나 내용이 다를 때', w:'같은 채팅', p:`이 출처는 확인되지 않아. 빼거나 다른 근거로 바꿔 줘.`},
+  {id:'답 4', t:'양식에 넣을 때 내용이 줄어들 때', w:'같은 채팅', p:`초안의 문장을 줄이지 말고 그대로 넣어 줘.`},
+  {id:'답 5', t:'양식 분석 표가 여러 개 나올 때', w:'같은 채팅', p:`고정할 규칙 표 하나로 합쳐 줘.`},
+  {id:'답 6', t:'한 문서에만 있는 내용이 규칙에 들어갔을 때', w:'같은 채팅', p:`두 문서에 공통인 것만 남겨 줘.`},
+ ]},
+];
+
+const esc = s => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const show = s => esc(s).replace(/⟦([^⟧]*)⟧/g, (m, x) => '<span class="ph">' + (x.trim() ? '(' + x + ')' : '[　　]') + '</span>');
+const plain = s => s.replace(/⟦([^⟧]*)⟧/g, (m, x) => x.trim() ? '(' + x + ')' : '[ ]');
+
+const tabs = document.getElementById('tabs');
+const box = document.getElementById('mods');
+const texts = {};
+let n = 0;
+
+MODS.forEach(m => {
+  const b = document.createElement('button');
+  b.setAttribute('role', 'tab'); b.dataset.k = m.k; b.style.setProperty('--c', m.c);
+  b.innerHTML = '<b>' + m.k + '</b>' + m.name;
+  tabs.appendChild(b);
+  const sec = document.createElement('section');
+  sec.className = 'mod'; sec.id = 'mod-' + m.k;
+  sec.style.setProperty('--acc', m.c); sec.style.setProperty('--soft-acc', m.soft);
+  let h = '<div class="mhead"><h2>' + m.k + ' · ' + m.name + '</h2><p>' + m.desc + '</p></div>';
+  m.items.forEach(it => {
+    if (it.sec) { h += '<p class="sec">' + it.sec + '</p>'; return; }
+    if (it.note) { h += '<p class="note">' + esc(it.note) + '</p>'; return; }
+    if (it.grow) { h += '<div class="card" id="growCard"><div class="ch"><span class="id">①</span><h3>한 줄 요청에 기법을 하나씩 더하기</h3><span class="where">단계마다 복사해 보내 보기</span></div><div class="grow" id="grow"></div></div>'; return; }
+    if (it.download) { h += '<div class="card"><div class="ch"><span class="id">파일</span><h3>' + it.t + '</h3><a class="dlbtn" href="' + encodeURI(it.download) + '" download="' + it.download + '">내려받기</a></div><p class="tip" style="padding-top:10px">' + esc(it.d) + '</p></div>'; return; }
+    if (it.builder) {
+      const bid = it.builder === true ? 'start' : it.builder;
+      h += '<div class="card"><div class="ch"><span class="id">' + (it.id || '②') + '</span><h3>' + (it.t || '요청 한 줄 + 번호 조건') + '</h3><span class="where">' + (it.w || '기본: 요청 한 줄 + 조건 세 개 이상') + '</span></div><div class="bwrap"><div class="bld" id="bld-' + bid + '"></div><div class="bout"><p class="b-label">완성된 프롬프트</p><pre id="out-' + bid + '"></pre><button class="cp" data-key="b:' + bid + '">복사</button></div></div><p class="tip" style="padding-top:0">' + esc(it.tip || '조건 칸에서 Enter를 누르면 새 조건 칸이 생깁니다. "빠르게 더하기"를 누르면 괄호 안을 내 내용으로 바꿔 쓰면 됩니다. 도전: 첫 줄만 보낸 답과 조건을 붙인 답을 비교해 보세요.') + '</p></div>';
+      return;
+    }
+    const key = 'p' + (n++);
+    texts[key] = plain(it.p);
+    h += '<div class="card' + (it.demo ? ' demo' : '') + '"><div class="ch"><span class="id">' + it.id + '</span><h3>' + it.t + '</h3><span class="where">' + it.w + '</span><button class="cp" data-key="' + key + '">복사</button></div><pre>' + show(it.p) + '</pre>' + (it.tip ? '<p class="tip">' + show(it.tip) + '</p>' : '') + '</div>';
+  });
+  sec.innerHTML = h;
+  box.appendChild(sec);
+});
+
+function pick(k) {
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.k === k));
+  document.querySelectorAll('.mod').forEach(s => s.classList.toggle('on', s.id === 'mod-' + k));
+  try { localStorage.setItem('prompt-tab', k); } catch (e) {}
+  if (location.hash !== '#' + k) history.replaceState(null, '', '#' + k);
+}
+tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { pick(b.dataset.k); window.scrollTo({top: tabs.offsetTop - 4}); } });
+
+function copyText(t) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t);
+  return new Promise((ok, no) => {
+    const ta = document.createElement('textarea');
+    ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
+    try { document.execCommand('copy') ? ok() : no(); } catch (er) { no(er); }
+    ta.remove();
+  });
+}
+const toast = document.getElementById('toast');
+box.addEventListener('click', e => {
+  const b = e.target.closest('.cp');
+  if (!b) return;
+  copyText(b.dataset.key.startsWith('b:') ? BUILDERS[b.dataset.key.slice(2)].text() : b.dataset.key === 'grow' ? growText() : texts[b.dataset.key]).then(() => {
+    b.textContent = '복사됨'; b.classList.add('done');
+    toast.textContent = '복사했습니다. 붙여 넣으세요'; toast.classList.add('on');
+    setTimeout(() => { b.textContent = '복사'; b.classList.remove('done'); toast.classList.remove('on'); }, 1400);
+  }, () => {
+    toast.textContent = '복사가 안 되면 글을 길게 눌러 직접 선택하세요'; toast.classList.add('on');
+    setTimeout(() => toast.classList.remove('on'), 2200);
+  });
+});
+
+// 프롬프트 만들기 도구: 요청 한 줄 + 번호 조건. 조건은 더하고 뺄 수 있다.
+const BUILDER_EXAMPLE = {req: '글 작성해 줘', rows: ['주식 시황 분석 글', '최근 한국 주식시장 위주', '해외 정세가 국내 주식시장에 미치는 영향을 중심으로', '그래프와 시각 자료를 사용해서 표현']};
+const BUILDER_CHIPS = [
+  ['상황', '나는 (내 역할)이고, 이 글은 (어디에) 쓸 거야'],
+  ['대상', '읽는 사람은 (누구)야'],
+  ['범위', '(기간·지역·주제) 위주로'],
+  ['관점', '(무엇)을 중심으로'],
+  ['결과물 예시', '아래 예시와 비슷한 모양으로 써 줘: (예시 붙여넣기)'],
+  ['출력 형식', '(표 / 개조식 / 그래프)로 정리해 줘'],
+  ['분량', '(몇 자 / 몇 줄) 이내로'],
+  ['하지 말 것', '(빼야 할 내용)은 넣지 마']
+];
+function makeBuilder(box, out, onChange, saved, opt) {
+  opt = opt || {};
+  const EX = opt.example || BUILDER_EXAMPLE, CHIPS = opt.chips || BUILDER_CHIPS;
+  box.innerHTML = '<label>요청 (첫 줄)</label><input class="b-req" placeholder="' + (opt.reqPh || '예: 글 작성해 줘') + '">'
+    + '<div class="b-label">조건 (번호는 자동으로 붙음)</div><div class="b-rows"></div>'
+    + '<div class="b-acts"><button type="button" class="b-add">+ 조건 더하기</button>' + (opt.examples ? opt.examples.map((x, i) => '<button type="button" class="b-ex" data-ex="' + i + '">예시: ' + x.name + '</button>').join('') : '<button type="button" class="b-ex">예시 불러오기</button>') + '<button type="button" class="b-clear">비우기</button></div>'
+    + '<div class="b-chips"><span>빠르게 더하기</span>' + CHIPS.map((c, i) => '<button type="button" data-i="' + i + '">+ ' + c[0] + '</button>').join('') + '</div>';
+  const req = box.querySelector('.b-req'), rows = box.querySelector('.b-rows');
+  const state = () => ({req: req.value, rows: [...rows.querySelectorAll('input')].map(i => i.value)});
+  function text() {
+    const r = req.value.trim();
+    const cs = [...rows.querySelectorAll('input')].map(i => i.value.trim()).filter(Boolean);
+    return [r, ...cs.map((c, i) => (i + 1) + '. ' + c)].filter(Boolean).join('\n');
+  }
+  function update() {
+    [...rows.children].forEach((r, i) => r.querySelector('.b-no').textContent = i + 1);
+    const t = text();
+    out.textContent = t || '여기에 프롬프트가 만들어집니다';
+    out.style.opacity = t ? 1 : .5;
+    if (onChange) onChange(state());
+  }
+  function addRow(v, focus, hint) {
+    const d = document.createElement('div');
+    d.className = 'b-row';
+    d.innerHTML = '<span class="b-no"></span><input placeholder="조건을 적으세요"><button type="button" class="b-del" title="이 조건 빼기" aria-label="이 조건 빼기">✕</button>';
+    const inp = d.querySelector('input');
+    inp.value = v || '';
+    rows.appendChild(d);
+    update();
+    if (focus) {
+      inp.focus();
+      const a = inp.value.indexOf('('), b = inp.value.indexOf(')', a);
+      if (hint && a >= 0 && b > a) inp.setSelectionRange(a, b + 1);
+      rows.scrollTop = rows.scrollHeight;
+    }
+  }
+  function load(s) {
+    req.value = s.req || '';
+    rows.innerHTML = '';
+    (s.rows && s.rows.length ? s.rows : ['']).forEach(v => addRow(v));
+    update();
+  }
+  box.addEventListener('input', update);
+  box.addEventListener('click', e => {
+    const t = e.target;
+    if (t.classList.contains('b-del')) { t.closest('.b-row').remove(); if (!rows.children.length) addRow(''); update(); }
+    else if (t.classList.contains('b-add')) addRow('', true);
+    else if (t.classList.contains('b-ex')) load(opt.examples ? opt.examples[+t.dataset.ex].v : EX);
+    else if (t.classList.contains('b-clear')) { load({req: '', rows: ['', '', '']}); req.focus(); }
+    else if (t.dataset.i !== undefined && t.closest('.b-chips')) {
+      const v = CHIPS[t.dataset.i][1], empty = [...rows.querySelectorAll('input')].find(x => !x.value.trim());
+      if (!empty) addRow(v, true, true);
+      else {
+        empty.value = v; update(); empty.focus();
+        const a = v.indexOf('('), b = v.indexOf(')', a);
+        if (a >= 0 && b > a) empty.setSelectionRange(a, b + 1);
+      }
+    }
+  });
+  box.addEventListener('keydown', e => {
+    if (e.key === 'Escape') e.target.blur();
+    if (e.key !== 'Enter' || e.target.tagName !== 'INPUT' || e.isComposing) return;
+    e.preventDefault();
+    if (e.target === req) { const f = rows.querySelector('input'); f ? f.focus() : addRow('', true); }
+    else addRow('', true);
+  });
+  load(saved || (opt.empty ? {req: '', rows: ['', '', '']} : EX));
+  return {text, load};
+}
+
+const MASK_CHIPS = [
+  ['어느 열', '(A)열 2행부터 (한글 이름)이 있어'],
+  ['값의 모양', '값은 (글자 수 2~4자) 모양이야'],
+  ['남길 것', '(첫 글자)만 남기고 나머지는 *로 바꿔 줘'],
+  ['결과 열', '결과는 (C)열에 넣을 거야. (C)2에 넣을 함수를 알려 줘'],
+  ['함수 하나만', '함수는 하나만 알려 줘'],
+  ['엑셀 버전', '엑셀 버전에 상관없이 되는 함수만 써 줘'],
+  ['예외 값', '(빈 칸, 하이픈 없는 값)도 섞여 있어']
+];
+const BCONF = {
+  start: {key: 'prompt-builder', empty: true},
+  name: {key: 'prompt-builder-name', empty: true, chips: MASK_CHIPS, reqPh: '예: 엑셀 함수를 만들어 줘',
+    example: {req: '엑셀 함수를 만들어 줘', rows: ['함수는 하나만 알려 줘', 'A열 2행부터 한글 이름이 있어', '이름이 2글자면 뒤 글자를 *로 바꿔 줘 (예: 홍길 → 홍*)', '이름이 3글자면 가운데 글자를 *로 바꿔 줘 (예: 홍길동 → 홍*동)', '이름이 4글자면 가운데 2글자를 *로 바꿔 줘 (예: 남궁민수 → 남**수)', '이름이 5글자 이상이면 첫 글자만 남기고 모두 *로 바꿔 줘', '결과는 C열에 넣을 거야. C2에 넣을 함수를 알려 줘', '엑셀 버전에 상관없이 되는 함수만 써 줘']}},
+  rrn: {key: 'prompt-builder-rrn', empty: true, chips: MASK_CHIPS, reqPh: '예: 엑셀 함수를 만들어 줘',
+    example: {req: '엑셀 함수를 만들어 줘', rows: ['함수는 하나만 알려 줘', 'B열 2행부터 주민등록번호가 있어', '값은 숫자 6자리, 하이픈, 숫자 7자리 모양이야', '앞 6자리와 하이픈은 남기고 뒤 7자리는 모두 *로 바꿔 줘', '결과는 D열에 넣을 거야. D2에 넣을 함수를 알려 줘', '엑셀 버전에 상관없이 되는 함수만 써 줘']}}
+};
+BCONF.solo = {key: 'prompt-builder-solo', empty: true, chips: MASK_CHIPS, reqPh: '예: 엑셀 함수를 만들어 줘', examples: [
+  {name: '이름', v: {req: '엑셀 함수를 만들어 줘', rows: ['함수는 하나만 알려 줘', 'C열 2행부터 한글 이름이 있어', '이름이 2글자면 뒤 글자를 *로 바꿔 줘 (예: 홍길 → 홍*)', '이름이 3글자면 가운데 글자를 *로 바꿔 줘 (예: 홍길동 → 홍*동)', '이름이 4글자면 가운데 2글자를 *로 바꿔 줘 (예: 남궁민수 → 남**수)', '이름이 5글자 이상이면 첫 글자만 남기고 모두 *로 바꿔 줘', '결과는 J열에 넣을 거야. J2에 넣을 함수를 알려 줘', '엑셀 버전에 상관없이 되는 함수만 써 줘']}},
+  {name: '주민번호', v: {req: '엑셀 함수를 만들어 줘', rows: ['함수는 하나만 알려 줘', 'D열 2행부터 주민등록번호가 있어', '값은 숫자 6자리, 하이픈, 숫자 7자리 모양이고, 하이픈 없이 13자리로 적힌 값도 섞여 있어', '앞 2자리(출생 연도)만 남기고 나머지는 *로 바꿔 줘 (예: 851399-1000000 → 85****-*******)', '결과는 K열에 넣을 거야. K2에 넣을 함수를 알려 줘', '엑셀 버전에 상관없이 되는 함수만 써 줘']}},
+  {name: '주소', v: {req: '엑셀 함수를 만들어 줘', rows: ['함수는 하나만 알려 줘', 'E열 2행부터 주소가 있어', '주소는 시·도, 시·군·구, 도로명 순서로 띄어 써 있어', '시·도와 시·군·구까지만 남기고 나머지는 지워 줘 (예: 대전광역시 서구 둔산로 123 → 대전광역시 서구)', '세종특별자치시처럼 시·군·구가 없는 주소는 시·도만 남겨 줘', '결과는 L열에 넣을 거야. L2에 넣을 함수를 알려 줘', '엑셀 버전에 상관없이 되는 함수만 써 줘']}}
+]};
+const BUILDERS = {};
+Object.keys(BCONF).forEach(id => {
+  const box = document.getElementById('bld-' + id), c = BCONF[id];
+  if (!box) return;
+  let sv = null;
+  try { sv = JSON.parse(localStorage.getItem(c.key) || 'null'); } catch (e) {}
+  BUILDERS[id] = makeBuilder(box, document.getElementById('out-' + id), st => { try { localStorage.setItem(c.key, JSON.stringify(st)); } catch (e) {} }, sv, c);
+});
+
+// ① 기법으로 요청 키우기: 한 줄 요청 앞뒤에 문장을 하나씩 붙인다
+function josa(w, a, b) {
+  const c = (w || '').trim().slice(-1).charCodeAt(0);
+  if (!(c >= 0xAC00 && c <= 0xD7A3)) return a;
+  const j = (c - 0xAC00) % 28;
+  if (a === '으로') return (j === 0 || j === 8) ? b : a;
+  return j ? a : b;
+}
+const GROW = {
+  base: '주식 시황 분석 글 써 줘.',
+  f: {role: '증권사에서 일하는 시장 분석가', who: '주식을 막 시작한 직장인', where: '사내 소식지', scope: '최근 한국 주식시장', focus: '해외 정세가 국내 주식시장에 미치는 영향', ex: '환율이 오르면 수출 기업 주가가 먼저 움직입니다', fmt: '그래프와 시각 자료를 넣은 A4 한 장 분량'},
+  lab: {role: '역할', who: '읽는 사람', where: '실릴 곳', scope: '다룰 범위', focus: '중심 관점', ex: '예시 문장', fmt: '형식'},
+  steps: [
+    {name: '요청', tg: '#e9ebef', tc: '#181d26', desc: '<b>요청</b> · 처음 보낸 한 줄입니다. 여기에 기법을 하나씩 문장으로 붙입니다.', keys: []},
+    {name: '역할', tg: '#e8eefb', tc: '#254fad', desc: '<b>역할</b> · 맡을 자리를 줍니다.', pos: 'before', keys: ['role'], s: f => '너는 ' + f.role + josa(f.role, '이야', '야') + '.'},
+    {name: '상황', tg: '#e4f2ea', tc: '#0a2e0e', desc: '<b>상황</b> · 누가, 어디서 읽는지 알려 줍니다.', pos: 'before', keys: ['who', 'where'], s: f => '이 글은 ' + f.who + josa(f.who, '이', '가') + ' 읽는 ' + f.where + '에 실릴 거야.'},
+    {name: '범위·관점', tg: '#fbf1d8', tc: '#8a6200', desc: '<b>범위·관점</b> · 무엇을, 어느 쪽에서 볼지 정합니다.', pos: 'after', keys: ['scope', 'focus'], s: f => '내용은 ' + f.scope + ' 위주로 써 줬으면 좋겠고, 특히 ' + f.focus + josa(f.focus, '을', '를') + ' 중심으로 이야기해 줘.'},
+    {name: '예시', tg: '#fdeadf', tc: '#b3471b', desc: '<b>예시</b> · 원하는 문장을 보여 줍니다.', pos: 'after', keys: ['ex'], s: f => '문장은 "' + f.ex + '"처럼 쉽게 써 줘.'},
+    {name: '형식', tg: '#efeaf8', tc: '#5a3e9b', desc: '<b>형식</b> · 모양과 분량을 정합니다.', pos: 'after', keys: ['fmt'], s: f => '그리고 ' + f.fmt + josa(f.fmt, '으로', '로') + ' 해 줘.'}
+  ]
+};
+let gStep = 0;
+const growEl = document.getElementById('grow');
+const tagStyle = st => '--tg:' + st.tg + ';--tc:' + st.tc;
+function growParts() {
+  const on = GROW.steps.slice(1, gStep + 1);
+  const seg = (st, t) => ({st, t});
+  return [...on.filter(x => x.pos === 'before').map(x => seg(x, x.s(GROW.f))), seg(GROW.steps[0], GROW.base), ...on.filter(x => x.pos === 'after').map(x => seg(x, x.s(GROW.f)))];
+}
+function growText() { return growParts().map(p => p.t).join(' '); }
+function drawGrow() {
+  const last = GROW.steps.length - 1, st = GROW.steps[gStep], next = GROW.steps[gStep + 1];
+  let h = '<div class="g-chips">' + GROW.steps.map((x, i) => '<button type="button" data-step="' + i + '" class="' + (i <= gStep ? 'on' : '') + '" style="' + tagStyle(x) + '">' + x.name + '</button>').join('') + '</div>';
+  h += '<p class="g-desc">' + st.desc + '</p>';
+  const keys = GROW.steps.slice(1, gStep + 1).flatMap(x => x.keys.map(k => [k, x]));
+  if (keys.length) h += '<div class="g-fields">' + keys.map(([k, x]) => '<label class="g-f" style="' + tagStyle(x) + '"><span>' + GROW.lab[k] + '</span><input data-k="' + k + '" value="' + GROW.f[k].replace(/"/g, '&quot;') + '"></label>').join('') + '</div>';
+  h += '<div class="g-out" id="gOut"></div><div class="g-meta" id="gMeta"></div>';
+  h += '<div class="g-nav">' + (gStep > 0 ? '<button type="button" class="g-prev">← 이전</button>' : '') + (next ? '<button type="button" class="g-next">다음: ' + next.name + ' 더하기 →</button>' : '') + '<button type="button" class="cp g-copy" data-key="grow">복사</button></div>';
+  growEl.innerHTML = h;
+  drawOut();
+}
+function drawOut() {
+  document.getElementById('gOut').innerHTML = growParts().map(p => '<mark style="' + tagStyle(p.st) + '"><i>' + p.st.name + '</i>' + esc(p.t) + '</mark>').join(' ');
+  const t = growText(), n = (t.match(/[.?!](\s|$)/g) || []).length;
+  document.getElementById('gMeta').innerHTML = '<span>지금 요청 <b>' + t.length + '자</b> · <b>' + n + '문장</b></span><span>색 꼬리표는 복사되지 않습니다</span>';
+}
+growEl.addEventListener('input', e => { const k = e.target.dataset.k; if (k) { GROW.f[k] = e.target.value; drawOut(); } });
+growEl.addEventListener('click', e => {
+  const t = e.target;
+  if (t.dataset.step !== undefined) { gStep = +t.dataset.step; drawGrow(); }
+  else if (t.classList.contains('g-next')) { gStep++; drawGrow(); }
+  else if (t.classList.contains('g-prev')) { gStep--; drawGrow(); }
+});
+drawGrow();
+
+let start = '';
+try { start = decodeURIComponent(location.hash.slice(1)).toUpperCase(); } catch (e) {}
+if (!MODS.some(m => m.k === start)) { try { start = localStorage.getItem('prompt-tab') || MODS[0].k; } catch (e) { start = MODS[0].k; } }
+pick(MODS.some(m => m.k === start) ? start : MODS[0].k);
+</script>
+</body>
+</html>
