@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI 콘텐츠 제작 프롬프트</title>
+<meta name="description" content="카드뉴스·영상 제작 프롬프트 모음">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 레이아웃: 760px 단일 칼럼 · 단계 번호 레일 + 프롬프트 카드 · 강사에게만 하단 고정 관리 바 */
+:root{
+  --bg:#EDF0F5;--paper:#FFFFFF;--ink:#1A2132;--muted:#5B6477;--line:#D5DAE3;
+  --card:#2C55D6;--card-soft:#E3EAFC;--video:#B8306F;--video-soft:#F8E2EC;
+  --poster:#0F7B6C;--poster-soft:#DCF1EC;
+  --fill:#FFF1B8;--fill-ink:#6A5200;
+  --lock:#5D6880;--lock-soft:#E3E7EE;
+  --mp-bg:#FFFFFF;--mp-ink:#1B2A4A;--mp-accent:#E8590C;--mp-line:#D9DEE8;
+  --bar-bg:#1A2132;--bar-ink:#FFFFFF;--bar-muted:#A9B2C4;--bar-line:#3B4660;--bar-alert:#FFCF6E;
+  --shadow:rgba(16,22,38,.18);
+  --accent:var(--card);--accent-soft:var(--card-soft);
+  --font:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  color-scheme:light;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#121722;--paper:#1B2231;--ink:#E7EBF3;--muted:#9AA3B5;--line:#2E3748;
+    --card:#7D9BFF;--card-soft:#22305A;--video:#F07AAE;--video-soft:#4A2034;
+    --poster:#4FD1B8;--poster-soft:#163A35;
+    --fill:#4A3E10;--fill-ink:#FFE07A;
+    --lock:#8F99AE;--lock-soft:#242B3A;
+    --bar-bg:#283146;--bar-ink:#EEF1F7;--bar-muted:#A3ACBE;--bar-line:#435069;
+    --shadow:rgba(0,0,0,.45);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121722;--paper:#1B2231;--ink:#E7EBF3;--muted:#9AA3B5;--line:#2E3748;
+  --card:#7D9BFF;--card-soft:#22305A;--video:#F07AAE;--video-soft:#4A2034;
+  --poster:#4FD1B8;--poster-soft:#163A35;
+  --fill:#4A3E10;--fill-ink:#FFE07A;
+  --lock:#8F99AE;--lock-soft:#242B3A;
+  --bar-bg:#283146;--bar-ink:#EEF1F7;--bar-muted:#A3ACBE;--bar-line:#435069;
+  --shadow:rgba(0,0,0,.45);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:var(--font);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased;
+  word-break:keep-all;overflow-wrap:anywhere;
+}
+body[data-tab="video"]{--accent:var(--video);--accent-soft:var(--video-soft)}
+body[data-tab="poster"]{--accent:var(--poster);--accent-soft:var(--poster-soft)}
+[hidden]{display:none!important}
+.wrap{max-width:760px;margin:0 auto;padding:48px 20px 80px}
+header h1{font-size:clamp(28px,6vw,40px);line-height:1.2;margin:0 0 8px;font-weight:700;letter-spacing:-0.02em;text-wrap:balance}
+header p{margin:0;color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+
+.tabs{display:flex;flex-wrap:wrap;margin:36px 0 32px;border-bottom:2px solid var(--line)}
+.tab{
+  appearance:none;background:none;border:0;cursor:pointer;
+  font:inherit;font-size:18px;font-weight:700;color:var(--muted);
+  padding:12px 4px;margin-right:28px;margin-bottom:-2px;
+  border-bottom:3px solid transparent;
+}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-lock{display:inline-flex;align-items:center;gap:3px;margin-left:8px;font-size:13px;font-weight:500;color:var(--lock);vertical-align:2px}
+.tab-lock svg{width:13px;height:13px}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:4px}
+
+.note{background:var(--accent-soft);color:var(--ink);padding:12px 16px;border-radius:8px;margin:0 0 32px;font-size:15px}
+
+.step{display:grid;grid-template-columns:44px 1fr;gap:0 16px;margin-bottom:40px}
+.step-body{min-width:0}
+.step-num{
+  width:44px;height:44px;border-radius:50%;
+  background:var(--accent);color:var(--paper);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:18px;
+}
+.step h2{font-size:22px;margin:6px 0 16px;line-height:1.3;letter-spacing:-0.01em}
+
+.prompt{margin-bottom:20px}
+.prompt-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-bottom:8px}
+.prompt-head h3{font-size:16px;margin:0;font-weight:700;flex:1 1 12em;min-width:0}
+.prompt-head small{display:block;font-weight:400;color:var(--muted);font-size:14px}
+.actions{display:flex;align-items:center;gap:8px;flex:none}
+.copy{
+  flex:none;appearance:none;cursor:pointer;font:inherit;font-size:14px;font-weight:500;
+  background:var(--paper);color:var(--accent);
+  border:1.5px solid var(--accent);border-radius:999px;padding:6px 16px;min-width:76px;
+}
+.copy:hover{background:var(--accent-soft)}
+.copy.done{background:var(--accent);color:var(--paper)}
+.lock{
+  appearance:none;cursor:pointer;font:inherit;font-size:14px;font-weight:500;
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--paper);color:var(--muted);
+  border:1.5px solid var(--line);border-radius:999px;padding:6px 14px 6px 11px;
+}
+.lock:hover{border-color:var(--lock);color:var(--ink)}
+.lock[aria-pressed="true"]{background:var(--lock);border-color:var(--lock);color:var(--paper)}
+.lock svg{width:15px;height:15px;flex:none}
+.lock:disabled{opacity:.55;cursor:default}
+
+pre{
+  margin:0;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent);
+  border-radius:0 8px 8px 0;padding:16px 18px;
+  white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;
+  font-family:inherit;font-size:15px;line-height:1.75;
+}
+pre[lang="en"]{word-break:normal}
+.prompt.is-locked pre{background:var(--lock-soft);border-left-color:var(--lock);color:var(--muted)}
+.fill{background:var(--fill);color:var(--fill-ink);border-radius:3px;padding:0 3px;font-weight:500}
+.tip{color:var(--muted);font-size:14px;margin:8px 0 0}
+
+.sealed{
+  display:flex;align-items:center;gap:10px;min-height:64px;padding:14px 18px;
+  border:1px dashed var(--lock);border-left:4px solid var(--lock);border-radius:0 8px 8px 0;
+  background:repeating-linear-gradient(135deg,var(--lock-soft) 0 8px,var(--paper) 8px 16px);
+  color:var(--muted);font-size:15px;
+}
+.sealed svg{width:18px;height:18px;flex:none;color:var(--lock)}
+.sealed span{background:var(--paper);border-radius:4px;padding:2px 8px}
+.waiting{
+  min-height:64px;padding:14px 18px;display:flex;align-items:center;
+  border:1px solid var(--line);border-left:4px solid var(--line);border-radius:0 8px 8px 0;
+  background:var(--paper);color:var(--muted);font-size:14px;
+}
+
+/* 포스터 탭: 할 일 → 프롬프트 → 결과 예시 → 확인할 점 → 결과물 */
+.lbl{font-size:12.5px;font-weight:700;letter-spacing:.04em;color:var(--accent);margin-right:8px}
+.intro{margin:0 0 44px}
+.goal{margin:0;font-size:16px}
+.goal .lbl{display:block;margin-bottom:2px}
+.flow{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px;counter-reset:f}
+.flow li{
+  counter-increment:f;display:inline-flex;align-items:center;gap:6px;
+  font-size:14px;font-weight:500;background:var(--paper);
+  border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 5px;
+}
+.flow li::before{
+  content:counter(f);display:inline-flex;align-items:center;justify-content:center;
+  width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--paper);font-size:12px;font-weight:700;
+}
+.intro-h{font-size:17px;margin:28px 0 10px;letter-spacing:-0.01em}
+.dl{
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:16px 0 0;padding:16px 18px 16px 20px;
+  border-radius:12px;background:var(--accent);color:var(--paper);text-decoration:none;
+  box-shadow:0 8px 22px var(--shadow);
+}
+.dl:hover{filter:brightness(1.08)}
+.dl:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.dl > svg{width:30px;height:30px;flex:none}
+.dl-text{flex:1 1 13em;min-width:0}
+.dl-main{display:block;font-size:18px;font-weight:700;line-height:1.35}
+.dl-sub{display:block;font-size:14px;line-height:1.45;opacity:.92}
+.dl-go{flex:none;font-size:15px;font-weight:700;background:var(--paper);color:var(--accent);border-radius:999px;padding:7px 18px}
+.report{margin:24px 0 0}
+.report figcaption{font-size:14px;font-weight:700}
+.report blockquote{
+  margin:8px 0 0;padding:14px 18px;background:var(--paper);
+  border:1px solid var(--line);border-radius:8px;font-size:15px;line-height:1.75;
+}
+.report p{margin:8px 0 0;font-size:14px;color:var(--muted)}
+
+.todo{margin:0 0 16px;font-size:15.5px}
+.ex{margin:16px 0 0;padding:16px 18px;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+.ex > .lbl{display:block;margin:0 0 10px}
+.ex-cap{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.tbl{overflow-x:auto}
+.tbl table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.55}
+.tbl th,.tbl td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+.tbl th:first-child,.tbl td:first-child{padding-left:0}
+.tbl thead th{font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+.tbl tbody th{font-weight:700;min-width:6.5em}
+.tbl tbody tr:last-child > *{border-bottom:0}
+.chip{display:inline-block;font-size:12.5px;font-weight:500;border-radius:999px;padding:1px 9px;white-space:nowrap}
+.chip.fact{background:var(--card-soft);color:var(--ink)}
+.chip.review{background:var(--fill);color:var(--fill-ink)}
+.chip.open{background:var(--lock-soft);color:var(--muted)}
+.accent-word{color:var(--mp-accent);font-weight:700}
+.script{margin:0;display:grid;gap:10px}
+.script > div{display:grid;grid-template-columns:5.5em 1fr;gap:2px 12px;align-items:baseline}
+.script dt{font-size:13px;font-weight:700;color:var(--muted)}
+.script dd{margin:0;min-width:0}
+.script-title{font-size:18px;font-weight:700;letter-spacing:-0.01em}
+.ex-split{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-start}
+.ex-side{flex:1 1 220px;min-width:0;font-size:14.5px}
+.ex-side p{margin:0}
+.ex-side ul{margin:8px 0 0;padding-left:18px}
+.ex-side li{margin:2px 0}
+.mini-poster{
+  flex:none;width:236px;max-width:100%;aspect-ratio:1/1.414;
+  background:var(--mp-bg);color:var(--mp-ink);border:1px solid var(--mp-line);
+  box-shadow:0 6px 18px var(--shadow);padding:18px 16px 10px;
+  display:flex;flex-direction:column;gap:12px;font-size:10.5px;line-height:1.45;word-break:keep-all;
+}
+.mp-title{margin:0;font-size:19px;font-weight:700;line-height:1.25;letter-spacing:-0.02em}
+.mp-title em{font-style:normal;color:var(--mp-accent)}
+.mp-sub{margin:5px 0 0;font-size:11px}
+.mp-mid{flex:1;display:grid;gap:9px;align-content:start}
+.mp-box{border-top:2px solid var(--mp-ink);padding-top:5px}
+.mp-box b{display:block;font-size:11.5px;margin-bottom:1px}
+.mp-foot{font-size:9px;border-top:1px solid var(--mp-line);padding-top:6px}
+.check{margin:16px 0 0;padding:12px 16px;border-radius:8px;background:var(--accent-soft)}
+.check p{margin:0}
+.check .lbl{display:flex;align-items:center;gap:5px;margin:0 0 2px}
+.check .lbl svg{width:15px;height:15px}
+.check-note{margin-top:6px!important;font-size:14px;color:var(--muted)}
+.output{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.output .lbl{color:var(--muted)}
+
+footer{
+  color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:20px;margin-top:16px;
+  display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px;
+}
+footer p{margin:0}
+.linkbtn{
+  appearance:none;background:none;border:0;padding:0;cursor:pointer;
+  font:inherit;font-size:14px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;
+}
+.linkbtn:hover{color:var(--ink)}
+.login-msg{flex-basis:100%;color:var(--ink)}
+
+.adminbar{
+  position:sticky;bottom:0;z-index:5;
+  background:var(--bar-bg);color:var(--bar-ink);
+  box-shadow:0 -8px 28px var(--shadow);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+.ab-inner{
+  max-width:760px;margin:0 auto;display:grid;gap:10px;
+  padding-block:12px 14px;
+  padding-left:max(20px,env(safe-area-inset-left,0px));
+  padding-right:max(20px,env(safe-area-inset-right,0px));
+}
+.ab-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.ab-status{flex:1 1 16em;min-width:0;margin:0;font-size:14px;color:var(--bar-muted)}
+.ab-status strong{color:var(--bar-ink);margin-right:10px}
+.ab-btn{
+  appearance:none;cursor:pointer;font:inherit;font-size:14px;font-weight:500;
+  background:transparent;color:var(--bar-ink);
+  border:1px solid var(--bar-line);border-radius:999px;padding:6px 14px;
+}
+.ab-btn:hover{border-color:var(--bar-muted)}
+.ab-btn[aria-pressed="true"]{background:var(--bar-line)}
+.ab-btn:disabled{opacity:.45;cursor:default}
+.ab-quiet{margin-left:auto;color:var(--bar-muted)}
+.adminbar button:focus-visible{outline-color:var(--bar-ink)}
+.ab-msg{margin:0;font-size:13px;color:var(--bar-muted)}
+.ab-msg.is-error{color:var(--bar-alert)}
+
+@media (max-width:520px){
+  .wrap{padding-top:32px}
+  .step{grid-template-columns:1fr}
+  .step-num{width:36px;height:36px;font-size:16px;margin-bottom:8px}
+  .step h2{margin-top:0}
+  .tab{margin-right:14px;font-size:16px}
+  .tab:last-child{margin-right:0}
+  .tab-lock{margin-left:4px}
+  .ab-quiet{margin-left:0}
+}
+@media (prefers-reduced-motion:no-preference){
+  .copy,.lock,.ab-btn{transition:background .15s,color .15s,border-color .15s}
+}
+</style>
+</head>
+<body data-tab="poster">
+<div id="app"></div>
+<noscript><p style="padding:24px">이 페이지는 자바스크립트가 켜져 있어야 볼 수 있어요.</p></noscript>
+<script type="module">
+/* Firebase: 프롬프트 내용과 잠금 상태는 Firestore의 prompts 컬렉션에만 있다.
+   수강생은 open == true 인 문서만 읽을 수 있고, 강사 계정만 전체를 읽고 바꿀 수 있다(보안 규칙). */
+const FB = 'https://www.gstatic.com/firebasejs/12.19.0/';
+const firebaseConfig = {
+  apiKey: 'AIzaSyCjdc9CWpfSC8qDXe8vQ2HXHtfpFke7ywo',
+  authDomain: 'ai-lecture-9af7f.firebaseapp.com',
+  projectId: 'ai-lecture-9af7f',
+  storageBucket: 'ai-lecture-9af7f.firebasestorage.app',
+  messagingSenderId: '334444578107',
+  appId: '1:334444578107:web:61ebddc2c4ce1f6b29231e'
+};
+
+/* 화면 구조(제목만). 프롬프트 글은 여기에 없다. */
+const FOOTER = 'AI로 만든 콘텐츠를 올릴 때는 AI 활용 사실을 함께 표기하세요.';
+
+/* 포스터 탭의 설명·결과 예시(프롬프트 글은 Firebase에 있다) */
+const POSTER_INTRO = `
+<div class="intro">
+  <p class="goal"><span class="lbl">실습 목표</span>작성된 보고서에서 중요한 내용을 골라, 읽는 사람이 핵심을 빠르게 파악할 수 있는 <strong>세로형 포스터 한 장</strong>을 만듭니다.</p>
+  <ol class="flow" aria-label="전체 다섯 단계">
+    <li>핵심 정리</li><li>원고 확정</li><li>디자인 설계</li><li>이미지 제작</li><li>검수·수정</li>
+  </ol>
+  <h3 class="intro-h">시작 전에 세 가지 준비</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>준비 항목</th><th>정할 내용</th><th>예시</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">보고서 파일</th><td>포스터의 근거가 될 완성된 보고서</td><td>청년인턴 업무 안내 개선 보고서</td></tr>
+      <tr><th scope="row">전달 대상</th><td>누가 이 포스터를 보는가?</td><td>기관 내부 담당자</td></tr>
+      <tr><th scope="row">전달 목적</th><td>무엇을 알리거나 이해시키려는가?</td><td>업무 안내자료 통합 방안 설명</td></tr>
+    </tbody>
+  </table></div>
+  <a class="dl" href="assets/krw-usd-outlook.hwpx" download="원·달러 환율 동향 및 전망.hwpx">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 16.5v2a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2"/></svg>
+    <span class="dl-text">
+      <span class="dl-main">실습용 보고서 내려받기</span>
+      <span class="dl-sub">원·달러 환율 동향 및 전망 · 한글 파일(HWPX) · 65KB</span>
+    </span>
+    <span class="dl-go">다운로드</span>
+  </a>
+  <p class="tip">내 보고서가 없으면 이 파일을 받아 1단계에서 첨부하세요. 보고서 파일이 제대로 읽히는지 먼저 확인하세요. 읽히지 않으면 PDF로 다시 첨부하거나 필요한 본문을 붙여 넣으면 됩니다.</p>
+  <figure class="report">
+    <figcaption><span class="lbl">공통 예시</span>수업용 가상 보고서</figcaption>
+    <blockquote>신규 청년인턴의 업무 안내가 이메일·공유폴더·구두 설명에 나뉘어 있다. 출퇴근·복무 절차, 업무자료 위치, 문의 창구를 한 안내문에 모아 제공하는 방안을 검토한다. 다음 기수 적용 여부는 내부 검토를 거쳐 결정한다.</blockquote>
+    <p>아래 다섯 단계에서 이 보고서가 포스터로 바뀌는 과정을 따라가 보세요.</p>
+  </figure>
+</div>`;
+
+const POSTER_EX1 = `
+<div class="tbl"><table>
+  <thead><tr><th>핵심 내용</th><th>내용의 상태</th></tr></thead>
+  <tbody>
+    <tr><td>업무 안내가 이메일·공유폴더·구두 설명에 분산되어 있음</td><td><span class="chip fact">보고서에 서술된 현황</span></td></tr>
+    <tr><td>출퇴근·복무, 자료 위치, 문의 창구를 한 안내문에 모으는 방안</td><td><span class="chip review">검토 중인 방안</span></td></tr>
+    <tr><td>다음 기수 적용 여부를 내부 검토 후 결정</td><td><span class="chip open">미확정 사항</span></td></tr>
+  </tbody>
+</table></div>
+<p class="ex-cap">가상 보고서를 정리한 예시입니다. 실제 실습에서는 원문 위치도 함께 표시합니다.</p>`;
+
+const POSTER_EX2 = `
+<dl class="script">
+  <div><dt>제목</dt><dd class="script-title">청년인턴 업무 안내, 한곳에</dd></div>
+  <div><dt>설명</dt><dd>다음 기수 안내자료 통합 검토안</dd></div>
+  <div><dt>핵심 내용</dt><dd><div class="tbl"><table><tbody>
+    <tr><th scope="row">현재 안내 방식</th><td>이메일·공유폴더·구두 설명으로 안내가 나뉘어 있습니다.</td></tr>
+    <tr><th scope="row">모을 정보</th><td>출퇴근·복무 절차, 업무자료 위치, 문의 창구를 한 안내문에 담는 방안입니다.</td></tr>
+    <tr><th scope="row">적용 여부</th><td>내부 검토를 거쳐 다음 기수 적용 여부를 결정합니다.</td></tr>
+  </tbody></table></div></dd></div>
+  <div><dt>하단 출처</dt><dd>수업용 가상 보고서</dd></div>
+</dl>`;
+
+const POSTER_EX3 = `
+<div class="tbl"><table>
+  <thead><tr><th>영역</th><th>배치할 내용</th><th>표현 방식</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">상단</th><td>제목과 설명</td><td>제목을 가장 크게 배치</td></tr>
+    <tr><th scope="row">중앙</th><td>현재 안내 방식 · 모을 정보 · 적용 여부</td><td>세 구역으로 나누고 짧은 문장 사용</td></tr>
+    <tr><th scope="row">하단</th><td>출처</td><td>본문보다 작되 읽을 수 있게 배치</td></tr>
+    <tr><th scope="row">강조 지점</th><td>제목의 ‘<span class="accent-word">한곳에</span>’</td><td>주황색으로 강조</td></tr>
+  </tbody>
+</table></div>`;
+
+const POSTER_EX4 = `
+<div class="ex-split">
+  <div class="mini-poster" role="img" aria-label="포스터 초안 예시. 제목 ‘청년인턴 업무 안내, 한곳에’, 중앙에 세 구역, 하단에 출처.">
+    <div><p class="mp-title">청년인턴 업무 안내, <em>한곳에</em></p><p class="mp-sub">다음 기수 안내자료 통합 검토안</p></div>
+    <div class="mp-mid">
+      <div class="mp-box"><b>현재 안내 방식</b>이메일·공유폴더·구두 설명으로 안내가 나뉘어 있습니다.</div>
+      <div class="mp-box"><b>모을 정보</b>출퇴근·복무 절차, 업무자료 위치, 문의 창구를 한 안내문에 담는 방안입니다.</div>
+      <div class="mp-box"><b>적용 여부</b>내부 검토를 거쳐 다음 기수 적용 여부를 결정합니다.</div>
+    </div>
+    <div class="mp-foot">출처: 수업용 가상 보고서</div>
+  </div>
+  <div class="ex-side">
+    <p>앞 단계에서 정한 요소가 이미지 한 장으로 만들어집니다.</p>
+    <ul>
+      <li><b>상단</b> ‘청년인턴 업무 안내, 한곳에’라는 큰 제목</li>
+      <li><b>중앙</b> 현재 안내 방식 → 모을 정보 → 적용 여부의 세 구역</li>
+      <li><b>하단</b> ‘수업용 가상 보고서’라는 출처</li>
+      <li><b>색상</b> 흰색 배경 · 남색 글자 · 주황색 강조</li>
+    </ul>
+    <p class="ex-cap">배치를 보여 주기 위한 예시 그림입니다(A4 세로 비율).</p>
+  </div>
+</div>`;
+
+const POSTER_EX5 = `
+<div class="tbl"><table>
+  <thead><tr><th>확인 항목</th><th>확인할 내용</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">내용</th><td>보고서에 없는 주장이나 정보가 들어갔는가?</td></tr>
+    <tr><th scope="row">상태</th><td>제안·검토·계획이 확정된 사실로 바뀌었는가?</td></tr>
+    <tr><th scope="row">정확성</th><td>숫자·날짜·기관명·출처가 원문과 같은가?</td></tr>
+    <tr><th scope="row">가독성</th><td>글자가 너무 작거나 잘리고 겹친 부분이 있는가?</td></tr>
+  </tbody>
+</table></div>
+<p class="ex-cap">수정한 이미지도 같은 기준으로 확인한 뒤 저장합니다.</p>`;
+const VIDEO_DOWNLOAD = `
+<a class="dl" href="https://drive.google.com/drive/folders/1YF2fvKtJ3QV8VulcRMPUnOr_PxoD42eg?usp=sharing" target="_blank" rel="noopener">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 16.5v2a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2"/></svg>
+  <span class="dl-text">
+    <span class="dl-main">실습용 영상 내려받기</span>
+    <span class="dl-sub">Google 드라이브 폴더 · 새 창에서 열려요</span>
+  </span>
+  <span class="dl-go">열기</span>
+</a>
+<p class="tip">폴더에서 쓸 영상을 고른 뒤 다운로드를 누르면 내 기기에 저장됩니다.</p>`;
+
+const TABS = [
+  { id: 'poster', label: '포스터 제작',
+    note: '다섯 단계를 **같은 채팅방에서 이어서** 진행하세요. 그래야 “위에서 내가 선택한 내용”, “확정한 원고”가 통합니다.',
+    intro: POSTER_INTRO,
+    steps: [
+      { title: '보고서에서 핵심 내용 정리하기',
+        todo: '보고서를 첨부하고, **누구에게 어떤 목적으로** 보여줄지 알려줍니다. AI가 정리한 내용은 원문과 대조해 확인합니다.',
+        prompts: [ { id: 'poster-summary', title: '핵심 내용 3가지 정리', sub: '보고서 첨부' } ],
+        example: POSTER_EX1,
+        check: '내 보고서의 핵심이 맞는가? 포스터를 보는 사람에게 필요한 내용인가?',
+        output: '포스터에 사용할 핵심 내용' },
+      { title: '포스터에 들어갈 원고 확정하기',
+        todo: '앞에서 고른 내용을 **제목·설명·핵심 내용·출처**로 줄입니다. 문장을 직접 읽고, 필요한 부분을 고쳐 최종 문구를 정합니다.',
+        prompts: [ { id: 'poster-script', title: '포스터 원고 만들기' } ],
+        example: POSTER_EX2,
+        check: '줄이는 과정에서 뜻이 달라지지 않았는가? 검토 중인 내용을 확정된 사실처럼 쓰지 않았는가?',
+        checkNote: '예를 들어 ‘안내문 통합을 검토한다’가 ‘통합 안내 서비스를 운영한다’로 바뀌었다면 고쳐야 합니다.',
+        output: '포스터에 그대로 넣을 최종 원고' },
+      { title: '디자인과 배치 정하기',
+        todo: '**무엇을 가장 먼저 보이게 할지**, 글과 그림을 어디에 놓을지 정합니다. 참고할 포스터 이미지가 있으면 이 단계에서 함께 첨부합니다.',
+        prompts: [ { id: 'poster-design', title: '디자인안 받기', sub: '참고 포스터가 있으면 첨부' } ],
+        example: POSTER_EX3,
+        check: '처음 봤을 때 가장 중요한 내용부터 눈에 들어오는가?',
+        output: '색상·강조 지점·배치가 정해진 디자인안' },
+      { title: '포스터 이미지 제작하기',
+        todo: '이미지를 만들 수 있는 도구에 **확정 원고와 디자인안**을 전달합니다. 도구를 바꾸는 경우에는 두 내용을 함께 붙여 넣습니다.',
+        prompts: [ { id: 'poster-image', title: '포스터 이미지 만들기', sub: '이미지 생성 도구에서' } ],
+        example: POSTER_EX4,
+        check: '실제로 사용할 크기로 봤을 때 글자가 읽히는가? 원고가 빠짐없이 들어갔는가?',
+        output: '포스터 이미지 초안' },
+      { title: '원문과 비교하고 수정하기',
+        todo: '완성된 포스터를 **보고서·확정 원고와 나란히 놓고** 확인합니다. AI의 검토 결과를 참고하면서 직접도 읽어 봅니다.',
+        prompts: [
+          { id: 'poster-review', title: '원문과 대조하기', sub: '포스터 이미지 첨부' },
+          { id: 'poster-fix', title: '수정 요청하기' } ],
+        exampleLabel: '최종 확인 항목',
+        example: POSTER_EX5,
+        output: '내용과 표현을 확인한 최종 포스터 한 장' }
+    ] },
+  { id: 'card', label: '카드뉴스 제작',
+    note: '처음부터 끝까지 **같은 채팅방에서 이어서** 진행하세요. 그래야 “위 자료”, “위에서 정한”이 통합니다.',
+    steps: [
+      { title: '주제 정하기', prompts: [
+        { id: 'card-topic', title: '주제 후보 받기' },
+        { id: 'card-narrow', title: '주제 좁히기', sub: '선택' } ] },
+      { title: '자료 서치 및 사용자 결정', prompts: [
+        { id: 'card-research', title: '자료 찾기', sub: '웹 검색 켜기' },
+        { id: 'card-script', title: '원고 쓰기' },
+        { id: 'card-verify', title: '검증하기' } ] },
+      { title: '디자인', prompts: [
+        { id: 'card-style', title: '레퍼런스 분석 + 스타일 가이드', sub: '캡처 이미지 첨부' } ] },
+      { title: '제작', prompts: [
+        { id: 'card-make', title: '카드뉴스 만들기' },
+        { id: 'card-shorten', title: '수정: 글자 줄이기' },
+        { id: 'card-cover', title: '수정: 표지 강조' },
+        { id: 'card-hangul', title: '수정: 한글이 깨질 때' },
+        { id: 'card-caption', title: '캡션과 해시태그' } ] }
+    ] },
+  { id: 'video', label: '영상 제작',
+    note: '힉스필드에서 사용하는 프롬프트입니다. 1단계에서 받은 원본 영상과 2단계에서 만든 캐릭터 이미지를 3단계 영상 생성에 사용합니다.',
+    steps: [
+      { title: '원본 영상 받기', prompts: [], block: VIDEO_DOWNLOAD },
+      { title: '캐릭터 생성', prompts: [
+        { id: 'video-character', title: '전신 캐릭터 이미지', sub: '내 사진 첨부' } ] },
+      { title: '영상 생성',
+        todo: '사용할 영상에 맞는 프롬프트를 골라 복사하세요.',
+        prompts: [
+        { id: 'video-swap', title: 'Neon', sub: '캐릭터 이미지 + 원본 영상 첨부', lang: 'en' },
+        { id: 'video-quit', title: '퇴사할게여', sub: '캐릭터 이미지 + 원본 영상 첨부', lang: 'en' },
+        { id: 'video-storm', title: 'Storm', sub: '캐릭터 이미지 + 원본 영상 첨부', lang: 'en' } ] }
+    ] }
+];
+
+const ICON_LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>';
+const ICON_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 7.7-1.6"/></svg>';
+const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const PREF_KEY = 'acp-preview';
+
+const app = document.getElementById('app');
+const live = document.createElement('p');
+live.className = 'sr'; live.setAttribute('role', 'status');
+document.body.appendChild(live);
+
+let curTab = hashTab();
+let fs = null, au = null, db = null, auth = null;
+let openMap = {};            // 수강생: 공개된 프롬프트 id -> {text, tip}
+let allDocs = null;          // 강사: 모든 프롬프트 id -> {text, tip, open}
+let loadState = 'loading';   // loading | slow | ready | error
+let isAdmin = false, adminEmail = '', preview = false;
+let unsubStudent = null, unsubAdmin = null, slowTimer = null;
+const inflight = new Set();
+let msg = '', msgErr = false, loginMsg = '';
+
+/* ---------- 도우미 ---------- */
+function eachIn(tab, fn){ tab.steps.forEach(s => s.prompts.forEach(fn)); }
+function eachPrompt(fn){ TABS.forEach(t => eachIn(t, fn)); }
+function tabById(id){ return TABS.find(t => t.id === id) || null; }
+function hashTab(){ const h = (location.hash || '').slice(1); return tabById(h) ? h : TABS[0].id; }
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function fills(s){ return esc(s).replace(/\[[^\]\n]+\]/g, m => '<span class="fill">' + m + '</span>'); }
+function strong(s){ return esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'); }
+function isOpen(id){ return isAdmin ? !!(allDocs && allDocs[id] && allDocs[id].open) : !!openMap[id]; }
+function contentOf(id){
+  if (isAdmin){ const d = allDocs && allDocs[id]; return d ? { text: d.text, tip: d.tip } : null; }
+  return openMap[id] || null;
+}
+function setMsg(text, err){ msg = text; msgErr = !!err; if (text) live.textContent = text; }
+function setLogin(text){ loginMsg = text; if (text) live.textContent = text; render(); }
+function waitingText(){
+  if (loadState === 'error') return '프롬프트를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.';
+  if (loadState === 'slow') return '불러오는 데 시간이 걸리고 있어요. 잠시만 기다려 주세요.';
+  return '프롬프트를 불러오는 중…';
+}
+
+/* ---------- 그리기 ---------- */
+function promptHTML(p){
+  const admin = isAdmin && !preview;
+  const ready = loadState === 'ready';
+  const locked = !isOpen(p.id);
+  const c = (!ready || (locked && !admin)) ? null : contentOf(p.id);
+  let h = '<div class="prompt' + (ready && locked ? ' is-locked' : '') + '">';
+  h += '<div class="prompt-head"><h3>' + esc(p.title) + (p.sub ? '<small>' + esc(p.sub) + '</small>' : '') + '</h3><div class="actions">';
+  if (admin && ready && allDocs && allDocs[p.id]){
+    h += '<button class="lock" type="button" data-act="toggle" data-id="' + p.id + '"'
+      + ' aria-pressed="' + locked + '" aria-label="“' + esc(p.title) + '” 잠금"'
+      + ' title="' + (locked ? '눌러서 수강생에게 공개' : '눌러서 수강생에게 숨기기') + '"'
+      + (inflight.has(p.id) ? ' disabled' : '') + '>'
+      + (locked ? ICON_LOCK + '잠김' : ICON_OPEN + '공개') + '</button>';
+  }
+  if (c) h += '<button class="copy" type="button" data-act="copy" data-id="' + p.id + '">복사</button>';
+  h += '</div></div>';
+  if (!ready){
+    h += '<div class="waiting">' + esc(waitingText()) + '</div>';
+  } else if (locked && !admin){
+    h += '<div class="sealed">' + ICON_LOCK + '<span>강사가 공개하면 여기에 나타나요</span></div>';
+  } else if (!c){
+    h += '<div class="waiting">Firebase에 이 프롬프트가 없어요.</div>';
+  } else {
+    h += '<pre' + (p.lang ? ' lang="' + p.lang + '"' : '') + ' data-pre="' + p.id + '">' + fills(c.text) + '</pre>';
+    if (c.tip) h += '<p class="tip">' + esc(c.tip) + '</p>';
+  }
+  return h + '</div>';
+}
+
+function tabsHTML(){
+  return '<div class="tabs" role="tablist" aria-label="제작 종류">' + TABS.map(t => {
+    const on = t.id === curTab;
+    let n = 0;
+    if (isAdmin && !preview && loadState === 'ready') eachIn(t, p => { if (!isOpen(p.id)) n++; });
+    return '<button class="tab" type="button" role="tab" id="tab-' + t.id + '" aria-controls="' + t.id + '"'
+      + ' aria-selected="' + on + '" tabindex="' + (on ? 0 : -1) + '" data-act="tab" data-tab="' + t.id + '">'
+      + esc(t.label)
+      + (n ? '<span class="tab-lock">' + ICON_LOCK + '<span class="sr">잠김 </span>' + n + '</span>' : '')
+      + '</button>';
+  }).join('') + '</div>';
+}
+
+function panelHTML(t){
+  let h = '<section class="panel" id="' + t.id + '" role="tabpanel" aria-labelledby="tab-' + t.id + '"' + (t.id === curTab ? '' : ' hidden') + '>';
+  if (t.note) h += '<p class="note">' + strong(t.note) + '</p>';
+  if (t.intro) h += t.intro;
+  t.steps.forEach((s, i) => {
+    h += '<div class="step"><div class="step-num">' + (i + 1) + '</div><div class="step-body"><h2>' + esc(s.title) + '</h2>';
+    if (s.todo) h += '<p class="todo"><span class="lbl">할 일</span>' + strong(s.todo) + '</p>';
+    if (s.block) h += s.block;
+    s.prompts.forEach(p => { h += promptHTML(p); });
+    if (s.example) h += '<section class="ex"><p class="lbl">' + esc(s.exampleLabel || '결과 예시') + '</p>' + s.example + '</section>';
+    if (s.check){
+      h += '<div class="check"><p class="lbl">' + ICON_CHECK + '확인할 점</p><p>“' + esc(s.check) + '”</p>'
+        + (s.checkNote ? '<p class="check-note">' + esc(s.checkNote) + '</p>' : '') + '</div>';
+    }
+    if (s.output) h += '<p class="output"><span class="lbl">이 단계의 결과물</span>' + esc(s.output) + '</p>';
+    h += '</div></div>';
+  });
+  return h + '</section>';
+}
+
+function barHTML(){
+  if (!isAdmin) return '';
+  let total = 0, openN = 0;
+  eachPrompt(p => { total++; if (isOpen(p.id)) openN++; });
+  const tab = tabById(curTab);
+  const off = preview ? ' disabled' : '';
+  let h = '<div class="adminbar" role="region" aria-label="강사 관리"><div class="ab-inner"><div class="ab-row"><p class="ab-status">';
+  h += preview
+    ? '<strong>수강생 화면 미리보기</strong>수강생에게 지금 이렇게 보여요.'
+    : '<strong>강사 모드</strong>공개 ' + openN + ' · 잠김 ' + (total - openN) + ' · 누르는 즉시 수강생 화면에 반영돼요.';
+  h += '</p></div><div class="ab-row">';
+  h += '<button class="ab-btn" type="button" data-act="lock-tab"' + off + '>' + esc(tab.label) + ' 전체 잠금</button>';
+  h += '<button class="ab-btn" type="button" data-act="unlock-tab"' + off + '>' + esc(tab.label) + ' 전체 공개</button>';
+  h += '<button class="ab-btn" type="button" data-act="preview" aria-pressed="' + preview + '">수강생 화면 미리보기</button>';
+  h += '<button class="ab-btn ab-quiet" type="button" data-act="logout" title="' + esc(adminEmail) + '">로그아웃</button>';
+  h += '</div>';
+  if (msg) h += '<p class="ab-msg' + (msgErr ? ' is-error' : '') + '">' + esc(msg) + '</p>';
+  return h + '</div></div>';
+}
+
+function render(){
+  const a = document.activeElement;
+  let key = null;
+  if (a && app.contains(a) && a.dataset && a.dataset.act) key = { act: a.dataset.act, id: a.dataset.id || '', tab: a.dataset.tab || '' };
+  document.body.setAttribute('data-tab', curTab);
+  app.innerHTML = '<div class="wrap"><header><h1>AI 콘텐츠 제작 프롬프트</h1>'
+    + '<p>필요한 프롬프트를 복사해서 쓰세요. <span class="fill">노란 칸</span>은 직접 바꿔 넣는 부분입니다.</p></header>'
+    + tabsHTML() + TABS.map(panelHTML).join('')
+    + '<footer><p>' + esc(FOOTER) + '</p>'
+    + (isAdmin ? '' : '<button class="linkbtn" type="button" data-act="login">강사 로그인</button>')
+    + (loginMsg ? '<p class="login-msg">' + esc(loginMsg) + '</p>' : '')
+    + '</footer></div>' + barHTML();
+  if (key){
+    const sel = '[data-act="' + key.act + '"]' + (key.id ? '[data-id="' + key.id + '"]' : '') + (key.tab ? '[data-tab="' + key.tab + '"]' : '');
+    const el = app.querySelector(sel);
+    if (el && !el.disabled) el.focus({ preventScroll: true });
+  }
+}
+
+/* ---------- 동작 ---------- */
+function setTab(id, push){
+  curTab = tabById(id) ? id : TABS[0].id;
+  if (push){ try { history.replaceState(null, '', '#' + curTab); } catch (_){ } }
+  render();
+}
+
+function fallbackCopy(text){
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch (_){ }
+  document.body.removeChild(ta); return ok;
+}
+function copy(btn, id){
+  const c = contentOf(id);
+  if (!c) return;
+  const done = ok => {
+    btn.textContent = ok ? '복사됨' : '복사 실패';
+    btn.classList.toggle('done', ok);
+    if (!ok){
+      const pre = app.querySelector('[data-pre="' + id + '"]');
+      if (pre){ try { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } catch (_){ } }
+    }
+    setTimeout(() => { btn.textContent = '복사'; btn.classList.remove('done'); }, 1600);
+  };
+  if (navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(c.text).then(() => done(true), () => done(fallbackCopy(c.text)));
+  } else { done(fallbackCopy(c.text)); }
+}
+
+async function setOpen(ids, value){
+  ids = ids.filter(id => allDocs && allDocs[id] && allDocs[id].open !== value && !inflight.has(id));
+  if (!ids.length) return;
+  ids.forEach(id => inflight.add(id));
+  setMsg(''); render();
+  try {
+    if (ids.length === 1){
+      await fs.updateDoc(fs.doc(db, 'prompts', ids[0]), { open: value });
+    } else {
+      const b = fs.writeBatch(db);
+      ids.forEach(id => b.update(fs.doc(db, 'prompts', id), { open: value }));
+      await b.commit();
+    }
+  } catch (_){
+    setMsg(value ? '공개하지 못했어요. 잠시 후 다시 눌러 주세요.' : '잠그지 못했어요. 잠시 후 다시 눌러 주세요.', true);
+  } finally {
+    ids.forEach(id => inflight.delete(id));
+    render();
+  }
+}
+
+async function signIn(){
+  if (!au){ setLogin('아직 준비 중이에요. 잠시 후 다시 눌러 주세요.'); return; }
+  const pending = au.signInWithPopup(auth, new au.GoogleAuthProvider());
+  setLogin('');
+  try { await pending; }
+  catch (e){
+    const c = (e && e.code) || '';
+    if (c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request') return;
+    if (c === 'auth/popup-blocked') setLogin('팝업이 차단됐어요. 브라우저에서 팝업을 허용한 뒤 다시 눌러 주세요.');
+    else if (c === 'auth/unauthorized-domain') setLogin('이 주소(' + location.hostname + ')가 Firebase 승인된 도메인에 없어요. Firebase 콘솔에서 추가해 주세요.');
+    else if (c === 'auth/operation-not-allowed') setLogin('Firebase에서 Google 로그인이 꺼져 있어요. Authentication에서 켜 주세요.');
+    else setLogin('로그인하지 못했어요. 일반 브라우저(크롬, 사파리)에서 다시 시도해 주세요. (' + c + ')');
+  }
+}
+
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b || b.disabled) return;
+  const act = b.dataset.act;
+  if (act === 'tab') setTab(b.dataset.tab, true);
+  else if (act === 'copy') copy(b, b.dataset.id);
+  else if (act === 'login') signIn();
+  else if (!isAdmin) return;
+  else if (act === 'toggle') setOpen([b.dataset.id], !isOpen(b.dataset.id));
+  else if (act === 'lock-tab' || act === 'unlock-tab'){
+    const ids = []; eachIn(tabById(curTab), p => ids.push(p.id));
+    setOpen(ids, act === 'unlock-tab');
+  }
+  else if (act === 'preview'){
+    preview = !preview;
+    try { sessionStorage.setItem(PREF_KEY, preview ? '1' : ''); } catch (_){ }
+    render();
+  }
+  else if (act === 'logout') au.signOut(auth).catch(() => {});
+});
+
+app.addEventListener('keydown', e => {
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  const b = e.target.closest('[data-act="tab"]');
+  if (!b) return;
+  const ids = TABS.map(t => t.id);
+  const i = ids.indexOf(b.dataset.tab);
+  const n = ids[(i + (e.key === 'ArrowRight' ? 1 : -1) + ids.length) % ids.length];
+  e.preventDefault();
+  setTab(n, true);
+  const el = app.querySelector('[data-act="tab"][data-tab="' + n + '"]');
+  if (el) el.focus();
+});
+window.addEventListener('hashchange', () => setTab(hashTab(), false));
+
+/* ---------- Firebase 연결 ---------- */
+function startSlowTimer(){
+  clearTimeout(slowTimer);
+  slowTimer = setTimeout(() => { if (loadState === 'loading'){ loadState = 'slow'; render(); } }, 10000);
+}
+
+function subscribeStudent(){
+  if (unsubStudent) return;
+  let gotServer = false;
+  loadState = 'loading'; startSlowTimer();
+  const q = fs.query(fs.collection(db, 'prompts'), fs.where('open', '==', true));
+  unsubStudent = fs.onSnapshot(q, snap => {
+    if (snap.metadata.fromCache && !gotServer){
+      if (loadState === 'loading'){ loadState = 'slow'; render(); }
+      return;
+    }
+    gotServer = true; clearTimeout(slowTimer);
+    const m = {};
+    snap.forEach(d => { const v = d.data(); m[d.id] = { text: String(v.text || ''), tip: String(v.tip || '') }; });
+    openMap = m;
+    if (!isAdmin) loadState = 'ready';
+    render();
+  }, () => {
+    unsubStudent = null; clearTimeout(slowTimer);
+    if (!isAdmin){ loadState = 'error'; render(); }
+  });
+}
+
+function tryAdmin(user){
+  if (unsubAdmin) return;
+  let first = true;
+  unsubAdmin = fs.onSnapshot(fs.collection(db, 'prompts'), snap => {
+    if (first && snap.metadata.fromCache) return;
+    const m = {};
+    snap.forEach(d => { const v = d.data(); m[d.id] = { text: String(v.text || ''), tip: String(v.tip || ''), open: v.open === true }; });
+    allDocs = m;
+    if (first){
+      first = false;
+      isAdmin = true; adminEmail = user.email || ''; loginMsg = '';
+      try { preview = sessionStorage.getItem(PREF_KEY) === '1'; } catch (_){ preview = false; }
+      if (unsubStudent){ unsubStudent(); unsubStudent = null; }
+      clearTimeout(slowTimer);
+    }
+    loadState = 'ready';
+    render();
+  }, () => {
+    unsubAdmin = null;
+    if (isAdmin){
+      leaveAdmin();
+      setLogin('강사 권한을 확인하지 못해 수강생 화면으로 돌아왔어요.');
+    } else {
+      setLogin((user.email || '이 계정') + '은(는) 강사 계정이 아니에요. 강사 계정으로 로그인해 주세요.');
+      au.signOut(auth).catch(() => {});
+    }
+  });
+}
+
+function leaveAdmin(){
+  if (unsubAdmin){ unsubAdmin(); unsubAdmin = null; }
+  const was = isAdmin;
+  isAdmin = false; allDocs = null; adminEmail = ''; preview = false; setMsg('');
+  if (!unsubStudent) subscribeStudent();
+  if (was) render();
+}
+
+async function boot(){
+  render();
+  try {
+    const [appM, authM, fsM] = await Promise.all([
+      import(FB + 'firebase-app.js'), import(FB + 'firebase-auth.js'), import(FB + 'firebase-firestore.js')
+    ]);
+    au = authM; fs = fsM;
+    const fbApp = appM.initializeApp(firebaseConfig);
+    db = fs.getFirestore(fbApp);
+    auth = au.getAuth(fbApp);
+  } catch (_){
+    loadState = 'error'; render(); return;
+  }
+  subscribeStudent();
+  au.onAuthStateChanged(auth, user => { if (user) tryAdmin(user); else leaveAdmin(); });
+}
+boot();
+</script>
+</body>
+</html>
