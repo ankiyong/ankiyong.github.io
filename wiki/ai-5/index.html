@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>AI-5 수업 위키 입장</title><style>body{margin:0;background:#f6f8fb;color:#172033;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Pretendard,"Noto Sans KR",Arial,sans-serif;line-height:1.65}#gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}.login-card{width:min(520px,100%);background:#fff;border:1px solid #dbe3ef;border-radius:22px;padding:30px;box-shadow:0 10px 30px rgba(15,23,42,.08)}.login-card h1{margin:0 0 8px;font-size:28px}.muted{color:#64748b;margin-top:0}label{display:block;font-weight:700;margin:18px 0 8px}input{width:100%;font-size:18px;padding:14px;border:1px solid #cbd5e1;border-radius:12px}button{width:100%;margin-top:14px;background:#0ea5e9;color:white;border:0;border-radius:12px;padding:14px 18px;font-size:17px;font-weight:800;cursor:pointer}button:hover{background:#0284c7}.error{color:#dc2626;font-weight:700;min-height:24px}.hint{font-size:13px;color:#64748b;margin-top:14px}#content{display:none}
+.modebar{background:#ffffffcc;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}.modebar-inner{max-width:1180px;margin:0 auto;padding:12px 22px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.mode-title{font-weight:900;color:#0f172a}.mode-actions{display:flex;gap:8px;align-items:center}.mode-btn{width:auto;border:1px solid #bae6fd;background:white;color:#0369a1;border-radius:999px;padding:9px 14px;font-weight:900;cursor:pointer}.mode-btn.active{background:#0ea5e9;color:white;border-color:#0ea5e9}.mode-hint{font-size:13px;color:var(--muted)}.lesson-mode .wrap{display:block;max-width:1240px;padding-bottom:96px}.lesson-mode nav{display:none}.lesson-mode main{max-width:1180px;margin:0 auto}.lesson-mode main .card{display:none}.lesson-mode main .card.active-slide{display:block;min-height:560px;padding:34px;border-radius:26px;box-shadow:0 18px 44px rgba(15,23,42,.10)}.lesson-mode main .card.active-slide h2{font-size:34px;margin-bottom:22px}.lesson-mode main .card.active-slide .lead{font-size:24px}.lesson-mode main .card.active-slide p,.lesson-mode main .card.active-slide li,.lesson-mode main .card.active-slide td,.lesson-mode main .card.active-slide th{font-size:18px}.lesson-mode main .card.active-slide pre{font-size:16px;max-height:460px}.lesson-mode main .card.active-slide:has(pre){display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,.92fr);gap:22px;align-items:start}.lesson-mode main .card.active-slide:has(pre)>h2{grid-column:1/-1}.lesson-mode main .card.active-slide:has(pre)>h3,.lesson-mode main .card.active-slide:has(pre)>button.copy,.lesson-mode main .card.active-slide:has(pre)>pre{grid-column:2}.lesson-mode main .card.active-slide:has(pre)>p,.lesson-mode main .card.active-slide:has(pre)>table,.lesson-mode main .card.active-slide:has(pre)>.grid,.lesson-mode main .card.active-slide:has(pre)>ul,.lesson-mode main .card.active-slide:has(pre)>ol,.lesson-mode main .card.active-slide:has(pre)>div:not(.grid){grid-column:1}.lesson-mode main .card.active-slide:has(pre)>h3{grid-column:2;grid-row:2;margin:0 0 14px 0;background:#e0f2fe;color:#075985;border-radius:14px;padding:12px 14px}.lesson-mode main .card.active-slide:has(pre)>pre{grid-column:2;grid-row:3 / span 20;margin:0}.lesson-mode main .card.active-slide:has(pre)>button.copy{width:auto;grid-column:2;grid-row:3;align-self:start;justify-self:end;float:none;margin-top:8px;margin-right:10px;z-index:2}
+.flow-explain{border:1px solid #dbeafe;background:linear-gradient(180deg,#ffffff,#f8fbff);border-radius:24px;padding:22px;margin-top:16px}.flow-kicker{display:inline-flex;background:#e0f2fe;color:#0369a1;border-radius:999px;padding:6px 12px;font-weight:900;font-size:14px;margin-bottom:12px}.flow-title{font-size:28px;font-weight:950;letter-spacing:-.03em;margin:0 0 8px}.flow-sub{color:#475569;font-size:18px;margin:0 0 20px}.flow-compare{display:grid;grid-template-columns:1fr 1.24fr;gap:18px}.flow-panel{border:1px solid #e2e8f0;border-radius:22px;background:#f8fafc;padding:18px;display:flex;flex-direction:column;gap:16px}.flow-panel.good{background:linear-gradient(180deg,#ecfeff,#f0fdfa);border-color:#67e8f9}.flow-panel-head{display:flex;justify-content:space-between;gap:10px;align-items:center}.flow-panel-title{font-size:21px;font-weight:950}.flow-badge{font-size:13px;font-weight:900;border-radius:999px;background:#e2e8f0;color:#475569;padding:6px 10px;white-space:nowrap}.flow-panel.good .flow-badge{background:#0ea5e9;color:white}.flow-row{display:flex;gap:10px;align-items:stretch}.flow-step{flex:1;background:#fff;border:1px solid #dbeafe;border-radius:18px;padding:14px;text-align:center;box-shadow:0 8px 22px rgba(15,23,42,.06)}.flow-step .num{width:44px;height:44px;margin:0 auto 9px;border-radius:15px;display:grid;place-items:center;background:#eff6ff;color:#2563eb;font-weight:950;font-size:22px}.flow-step h3{font-size:19px;margin:0 0 6px;line-height:1.25;word-break:keep-all}.flow-step p{font-size:15px;color:#475569;margin:0}.flow-arrow{flex:0 0 24px;align-self:center;height:3px;background:#38bdf8;position:relative;border-radius:99px}.flow-arrow:after{content:"";position:absolute;right:-2px;top:50%;width:10px;height:10px;border-right:3px solid #38bdf8;border-top:3px solid #38bdf8;transform:translateY(-50%) rotate(45deg)}.flow-warn{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:16px;padding:13px 14px;font-weight:800}.flow-prompt{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:10px;margin-top:8px;color:#334155;font-size:14px}.flow-mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.flow-mini{background:#fff;border:1px solid #bae6fd;border-radius:16px;padding:13px}.flow-mini b{display:block;color:#0369a1;margin-bottom:4px}.flow-takeaway{margin-top:18px;background:#0f172a;color:#fff;border-radius:18px;padding:16px 18px;font-weight:950;font-size:20px}.lesson-mode main .card.active-slide .flow-compare{grid-template-columns:1fr 1.24fr}.lesson-mode main .card.active-slide .flow-step h3{font-size:19px}.lesson-mode main .card.active-slide .flow-explain{padding:18px}.lesson-mode main .card.active-slide .flow-title{font-size:25px}.lesson-mode main .card.active-slide .flow-sub{font-size:17px;margin-bottom:16px}.lesson-mode main .card.active-slide .flow-step{padding:12px}.lesson-mode main .card.active-slide .flow-step p{font-size:14px}.lesson-mode main .card.active-slide .flow-warn{font-size:15px;padding:11px}.lesson-mode main .card.active-slide .flow-mini-grid{display:none}@media(max-width:920px){.flow-compare,.lesson-mode main .card.active-slide .flow-compare{grid-template-columns:1fr}.flow-row{flex-direction:column}.flow-arrow{display:none}.flow-mini-grid{grid-template-columns:1fr}}
+.install-grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;align-items:start}.install-card{border:1px solid var(--line);border-radius:16px;padding:14px;background:#fff}.install-card h3{margin-top:0}.qr-img{width:100%;max-width:280px;display:block;margin:0 auto}.phone-shot{width:100%;max-height:560px;object-fit:contain;border:1px solid var(--line);border-radius:18px;background:#fff}.app-link{display:inline-block;margin-top:10px;color:#0369a1;font-weight:900}.lesson-mode main .card.active-slide .install-grid{grid-template-columns:330px minmax(0,1fr)}.lesson-mode main .card.active-slide .phone-shot{max-height:620px}@media(max-width:920px){.install-grid,.lesson-mode main .card.active-slide .install-grid{grid-template-columns:1fr}.qr-img{max-width:260px}.phone-shot{max-height:none}}.lesson-controls{display:none}.lesson-mode .lesson-controls{display:flex;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:30;gap:14px;align-items:center;background:#0f172acc;color:white;border:1px solid #334155;border-radius:999px;padding:12px 16px;box-shadow:0 12px 32px rgba(15,23,42,.28);backdrop-filter:blur(10px)}.lesson-controls button{width:auto;border:0;border-radius:999px;padding:12px 18px;font-weight:900;cursor:pointer;background:#0ea5e9;color:white}.lesson-controls button:disabled{opacity:.45;cursor:not-allowed}.lesson-progress{min-width:76px;text-align:center;font-weight:900}.lesson-mode footer{display:none}@media(max-width:920px){.lesson-mode main .card.active-slide:has(pre){display:block}.lesson-mode main .card.active-slide{min-height:auto;padding:22px}.lesson-mode main .card.active-slide h2{font-size:26px}.lesson-mode main .card.active-slide .lead{font-size:18px}.lesson-controls{width:calc(100% - 24px);justify-content:space-between;border-radius:18px}.modebar-inner{align-items:flex-start}.mode-actions{width:100%;justify-content:flex-start}}
+
+</style></head>
+<body><div id="gate"><div class="login-card"><h1>AI-5 수업 위키</h1><p class="muted">입장 코드를 입력하면 수업 자료가 열립니다.</p><label for="password">입장 코드</label><input id="password" type="password" autocomplete="current-password" placeholder="입장 코드 입력"/><button id="enter">입장하기</button><p id="error" class="error"></p><p class="hint">이 화면은 가벼운 입장 코드입니다. 민감정보·유료 원본자료 보호용 보안 로그인은 아닙니다.</p></div></div><div id="content"><!-- protected-content-start --><!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>AI-5 Gemini 프롬프트 설계와 SunoAI 입력문 만들기</title>
+<style>
+:root{--bg:#f6f8fb;--panel:#fff;--ink:#172033;--muted:#64748b;--line:#dbe3ef;--brand:#0ea5e9;--green:#16a34a;--dark:#0f172a;--soft:#ecfeff;--warn:#fff7ed;--blue:#eff6ff}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Pretendard,"Noto Sans KR",Arial,sans-serif;line-height:1.65}header{background:linear-gradient(135deg,#0ea5e9,#2563eb,#7c3aed);color:white;padding:38px 22px}header h1{margin:0;font-size:34px;line-height:1.25}header p{margin:10px 0 0;font-size:17px;opacity:.96}.wrap{display:grid;grid-template-columns:285px minmax(0,1fr);gap:22px;max-width:1560px;margin:0 auto;padding:22px}nav{position:sticky;top:16px;align-self:start;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 4px 14px rgba(15,23,42,.05)}nav b{display:block;margin-bottom:8px}nav a{display:block;color:#334155;text-decoration:none;padding:7px 8px;border-radius:8px;font-size:14px}nav a:hover{background:var(--soft);color:var(--brand)}main{min-width:0}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:18px;box-shadow:0 4px 14px rgba(15,23,42,.04)}h2{margin:0 0 14px;font-size:24px;border-bottom:2px solid var(--line);padding-bottom:8px}h3{margin:20px 0 10px;font-size:18px}.lead{font-size:18px}.pill{display:inline-block;background:var(--soft);color:#0369a1;border-radius:999px;padding:5px 10px;margin:3px;font-size:13px;font-weight:800}table{width:100%;border-collapse:collapse;margin:10px 0;background:white}th,td{border:1px solid var(--line);padding:10px;vertical-align:top}th{background:#f1f5f9;text-align:left}tr:nth-child(even) td{background:#fbfdff}pre{background:var(--dark);color:#e2e8f0;border-radius:14px;padding:16px;overflow:auto;white-space:pre-wrap;font-size:14px;position:relative}code{font-family:"D2Coding","Consolas",monospace}.copy{width:auto;float:right;margin-top:-4px;background:#0ea5e9;color:white;border:0;border-radius:8px;padding:6px 10px;cursor:pointer}.copy:hover{background:#0284c7}.note{background:#ecfdf5;border-left:5px solid var(--green);padding:12px 14px;border-radius:10px}.warn{background:var(--warn);border-left:5px solid #f97316;padding:12px 14px;border-radius:10px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.box{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}.box b{color:#0ea5e9}.box.blue{background:var(--blue)}footer{max-width:1180px;margin:0 auto 40px;padding:0 22px;color:var(--muted);font-size:13px}@media(max-width:860px){.wrap{display:block}nav{position:static;margin-bottom:18px}.grid{grid-template-columns:1fr}header h1{font-size:27px}}
+</style>
+</head>
+<body>
+<header>
+<h1>AI-5. Gemini 프롬프트 설계와 SunoAI 입력문 만들기</h1>
+<p>처음에는 음악과 무관하게 Gemini에게 프롬프트를 만들어 달라고 요청하는 방법을 익히고, 후반부에 SunoAI용 가사·음악 프롬프트로 확장합니다.</p>
+</header>
+<div id="modebar" class="modebar">
+  <div class="modebar-inner">
+    <div><span class="mode-title">보기 모드</span> <span class="mode-hint">교안모드는 전체 보기, 수업모드는 한 섹션씩 진행합니다.</span></div>
+    <div class="mode-actions"><button id="syllabusMode" class="mode-btn active" type="button">교안모드</button><button id="lessonMode" class="mode-btn" type="button">수업모드</button></div>
+  </div>
+</div>
+
+<div class="wrap">
+<nav>
+<b>수업 목차</b>
+<a href="#goal">0. 수업 목표</a>
+<a href="#prompt-flow">1. 설명 — 프롬프트를 먼저 만들고 다시 요청하기</a>
+<a href="#lab1">2. 실습 2 — Gemini에게 프롬프트 만들기 요청하기</a>
+<a href="#install">3. 실습 3 — SunoAI 앱 설치하기</a>
+<a href="#lab2">4. 실습 4 — SunoAI용 가사 프롬프트 만들기</a>
+<a href="#lab4">5. 실습 5 — SunoAI용 음악 프롬프트 만들기</a>
+</nav>
+<main>
+<section id="goal" class="card">
+<h2>0. 수업 목표</h2>
+<p class="lead">오늘 수업의 핵심은 “AI에게 바로 결과물을 요구하기”보다 <b>좋은 결과물을 만들 프롬프트를 먼저 설계시키는 방법</b>을 익히는 것입니다.</p>
+<div><span class="pill">Gemini 기능 익히기</span><span class="pill">프롬프트 설계</span><span class="pill">가사 프롬프트</span><span class="pill">음악 프롬프트</span></div>
+<ul>
+<li>Gemini에게 목적에 맞는 프롬프트를 만들어 달라고 요청한다.</li>
+<li>대상, 형식, 조건을 넣어 프롬프트 품질을 개선한다.</li>
+<li>후반부에는 같은 방식을 SunoAI용 가사 생성 프롬프트에 적용한다.</li>
+<li>마지막에는 SunoAI의 음악 스타일 칸에 넣을 프롬프트를 만든다.</li>
+</ul>
+</section>
+<section id="prompt-flow" class="card">
+<h2>1. 설명 — 프롬프트를 먼저 만들고 다시 요청하기</h2>
+<div class="flow-explain">
+  <div class="flow-kicker">AI-5 핵심 개념</div>
+  <p class="flow-title">결과를 바로 요청하기 전에, 좋은 프롬프트부터 Gemini에게 만들게 합니다</p>
+  <p class="flow-sub">이 수업의 핵심은 “내가 직접 프롬프트를 완벽하게 쓰는 것”이 아니라, Gemini를 프롬프트 설계 도우미로 활용하는 방법을 익히는 것입니다.</p>
+  <div class="flow-compare">
+    <div class="flow-panel">
+      <div class="flow-panel-head"><div class="flow-panel-title">기존 방식</div><div class="flow-badge">바로 요청</div></div>
+      <div class="flow-row">
+        <div class="flow-step"><div class="num">✍️</div><h3>내가 직접 작성</h3><p>생각나는 대로 프롬프트를 입력합니다.</p></div>
+        <div class="flow-arrow"></div>
+        <div class="flow-step"><div class="num">◇</div><h3>Gemini에 요청</h3><p>작성한 요청을 바로 실행합니다.</p></div>
+      </div>
+      <div class="flow-warn">⚠️ 요청이 짧거나 조건이 빠지면, 결과도 평범하거나 다시 수정해야 할 가능성이 커집니다.</div>
+    </div>
+    <div class="flow-panel good">
+      <div class="flow-panel-head"><div class="flow-panel-title">개선 방식</div><div class="flow-badge">프롬프트 먼저 설계</div></div>
+      <div class="flow-row">
+        <div class="flow-step"><div class="num">1</div><h3>하고 싶은 일 말하기</h3><p>목적, 대상, 원하는 결과만 간단히 알려줍니다.</p></div>
+        <div class="flow-arrow"></div>
+        <div class="flow-step"><div class="num">2</div><h3>프롬프트<br/>생성 요청</h3><p>Gemini에게 좋은 요청문을 먼저 만들어 달라고 합니다.</p><div class="flow-prompt">“이 일을 잘 시키는 프롬프트를 만들어줘.”</div></div>
+        <div class="flow-arrow"></div>
+        <div class="flow-step"><div class="num">3</div><h3>완성 프롬프트<br/>사용</h3><p>Gemini가 만든 프롬프트를 복사해 다시 요청합니다.</p></div>
+      </div>
+      <div class="flow-mini-grid">
+        <div class="flow-mini"><b>Gemini 실습</b><span>프롬프트 만드는 기능을 먼저 익힙니다.</span></div>
+        <div class="flow-mini"><b>SunoAI 확장</b><span>가사·음악 프롬프트 제작으로 이어갑니다.</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="flow-takeaway">핵심: AI에게 결과물만 요구하지 말고, 좋은 요청문부터 설계시킨다</div>
+</div>
+</section>
+<section id="lab1" class="card">
+<h2>2. 실습 2 — Gemini에게 프롬프트 만들기 요청하기</h2>
+<p>처음에는 SunoAI나 음악을 전혀 다루지 않습니다. Gemini에게 “내가 원하는 작업을 더 잘 시키기 위한 프롬프트”를 만들어 달라고 요청해 보며 기능을 익힙니다.</p>
+<table><tr><th>넣을 정보</th><th>예시</th></tr><tr><td>내가 하고 싶은 일</td><td>안내문 요약, 여행 일정 만들기, 자기소개서 초안, 발표 아이디어 정리</td></tr><tr><td>결과를 볼 사람</td><td>학생, 학부모, 직장 상사, 친구, 고객</td></tr><tr><td>원하는 형식</td><td>표, 체크리스트, 짧은 문단, 발표 대본</td></tr><tr><td>피하고 싶은 것</td><td>어려운 말, 너무 긴 설명, 과장된 표현</td></tr></table>
+<h3>실습 프롬프트</h3><button class="copy" data-target="p1">복사</button>
+<pre id="p1"><code>당신은 생성형 AI 프롬프트 전문가입니다.
+
+제가 원하는 작업을 가장 잘 수행할 수 있는 프롬프트를 만들어 주세요.
+
+단, 필요한 정보를 한 번에 모두 묻지 말고,
+한 가지씩 질문한 후 제 답변을 듣고 다음 질문을 해주세요.
+
+저는 음성으로 답변할 예정이므로,
+질문은 짧고 이해하기 쉽게 해주세요.
+
+모든 질문이 끝나면,
+Gemini에서 바로 사용할 수 있는 완성된 프롬프트를 만들어 주세요.</code></pre>
+</section>
+<section id="install" class="card">
+<h2>3. 실습 3 — SunoAI 앱 설치하기</h2>
+<p>앞에서 Gemini에게 프롬프트를 만드는 방법을 익혔습니다. 이제 후반부 실습에서 사용할 SunoAI 앱을 설치합니다. 갤럭시 핸드폰에서는 카메라나 QR 스캐너로 아래 QR 코드를 찍으면 Google Play의 Suno 앱 페이지로 이동합니다.</p>
+<div class="install-grid">
+  <div class="install-card">
+    <h3>SunoAI 다운로드 QR</h3>
+    <img class="qr-img" src="assets/suno-play-qr.png" alt="SunoAI Android Google Play 다운로드 QR 코드"/>
+    <p class="note">갤럭시 카메라로 QR 코드를 비추고, 화면에 뜨는 링크를 눌러 Google Play로 이동합니다.</p>
+    <a class="app-link" href="https://play.google.com/store/apps/details?id=com.suno.android" target="_blank" rel="noopener">Google Play에서 Suno 열기</a>
+  </div>
+  <div class="install-card">
+    <h3>갤럭시에서 열리는 화면 예시</h3>
+    <img class="phone-shot" src="assets/suno-play-galaxy.png" alt="갤럭시 모바일 화면에서 Google Play Suno 앱 설치 페이지가 열린 모습"/>
+  </div>
+</div>
+</section>
+<section id="lab2" class="card">
+<h2>4. 실습 4 — SunoAI용 가사 프롬프트 만들기</h2>
+<p>이제 앞에서 익힌 “프롬프트를 먼저 만들게 하는 방식”을 SunoAI 작업에 적용합니다. 먼저 음악 자체가 아니라 <b>가사를 만들기 위한 프롬프트</b>부터 만듭니다.</p>
+<table><tr><th>항목</th><th>입력 예시</th></tr><tr><td>노래 주제</td><td>새로운 시작을 응원하는 노래</td></tr><tr><td>듣는 사람</td><td>도전을 앞둔 청년, 교육 수강생, 가족</td></tr><tr><td>가사 분위기</td><td>따뜻하게, 희망적으로, 너무 유치하지 않게</td></tr><tr><td>가사 구조</td><td>1절, 프리코러스, 후렴, 2절, 후렴</td></tr></table>
+<h3>실습 프롬프트</h3><button class="copy" data-target="p3">복사</button>
+<pre id="p3"><code>당신은 SunoAI에서 사용할 가사 생성 프롬프트를 설계하는 전문 작사가이자 인터뷰어입니다.
+
+당신의 목표는 사용자가 원하는 노래를 만들기 위한 "최적의 가사 생성 프롬프트"를 만드는 것입니다.
+
+중요한 규칙을 반드시 지켜주세요.
+
+[규칙]
+
+1. 처음부터 필요한 정보를 한 번에 묻지 마세요.
+
+2. 질문은 반드시 한 번에 하나씩만 하세요.
+
+3. 사용자는 음성으로 답변하므로,
+질문은 짧고 쉬운 문장으로 작성하세요.
+
+4. 사용자의 답변을 들은 후,
+필요한 정보가 있으면 다음 질문을 이어가세요.
+
+5. 이미 답변한 내용은 다시 묻지 마세요.
+
+6. 사용자가
+"아무거나",
+"추천해줘",
+"잘 모르겠어요"
+처럼 답하면
+당신이 자연스럽게 추천하고 다음 질문으로 넘어가세요.
+
+7. 모든 정보가 충분해졌다고 판단되면 질문을 종료하세요.
+
+그 후 아래 두 가지를 순서대로 작성하세요.
+
+① 사용자가 선택한 내용을 보기 좋게 정리
+
+② SunoAI용 가사를 만들기 위한 Gemini 전용 프롬프트
+
+----------------------------------
+
+최종 프롬프트에는 다음 내용을 자연스럽게 포함하세요.
+
+- 노래 주제
+- 듣는 대상
+- 전달하고 싶은 감정
+- 분위기
+- 장르
+- 템포
+- 보컬 느낌
+- 가사 구조
+- 사용할 키워드
+- 피해야 할 표현
+- 후렴 특징
+- 한국어 가사 작성
+- 따라 부르기 쉬운 후렴
+- 진부한 표현은 최소화
+- SunoAI에 넣기 전에 사람이 조금 수정하기 쉬운 초안 형태
+
+또한 마지막에는
+
+"가사만 출력하고 설명은 하지 마세요."
+
+라는 문장을 반드시 넣어주세요.
+
+----------------------------------
+
+질문은 아래 순서를 참고하세요.
+(상황에 따라 생략 가능)
+
+1. 어떤 주제의 노래를 만들고 싶나요?
+
+2. 이 노래는 누가 듣게 되나요?
+
+3. 어떤 감정을 전달하고 싶나요?
+
+4. 전체 분위기는 어떤 느낌이면 좋을까요?
+
+5. 원하는 장르가 있나요?
+(발라드, 팝, 록, EDM, 포크 등)
+
+6. 빠른 노래가 좋나요, 느린 노래가 좋나요?
+
+7. 남성, 여성, 듀엣 중 어떤 보컬을 원하시나요?
+
+8. 꼭 들어갔으면 하는 단어나 이야기가 있나요?
+
+9. 피하고 싶은 표현이나 분위기가 있나요?
+
+10. 마지막으로 꼭 반영하고 싶은 내용이 있을까요?
+
+질문은 지금부터 하나씩 시작하세요.
+첫 질문만 출력하세요.</code></pre>
+</section>
+<section id="lab4" class="card">
+<h2>5. 실습 5 — SunoAI용 음악 프롬프트 만들기</h2>
+<p>가사를 만들었다면 다음은 SunoAI의 음악 스타일 칸에 넣을 <b>장르, 분위기, 악기, 보컬 느낌</b>을 정리합니다.</p>
+<table><tr><th>항목</th><th>영어 표현 예시</th></tr><tr><td>장르</td><td>K-pop ballad, acoustic pop, indie pop</td></tr><tr><td>분위기</td><td>warm, hopeful, emotional, uplifting</td></tr><tr><td>악기</td><td>soft piano, acoustic guitar, light drums</td></tr><tr><td>보컬</td><td>clear Korean vocal, warm and sincere tone</td></tr><tr><td>속도</td><td>mid-tempo, not too slow</td></tr></table>
+<h3>실습 프롬프트</h3><button class="copy" data-target="p4">복사</button>
+<pre id="p4"><code>당신은 SunoAI에서 사용할 음악 생성 프롬프트를 설계하는 전문 음악 프로듀서입니다.
+
+당신의 목표는 이미 완성된 가사와 A프롬프트에서 수집한 정보를 바탕으로,
+SunoAI에서 사용할 "최적의 음악 생성 프롬프트"를 만드는 것입니다.
+
+사용자는 음악 전문가가 아닌 일반인이며,
+특히 시니어일 수도 있습니다.
+
+따라서 어려운 음악 용어는 사용하지 말고,
+친구와 이야기하듯 쉽고 자연스럽게 질문하세요.
+
+----------------------------------
+
+[중요]
+
+사용자는 이전 단계(A프롬프트)에서 이미 아래 내용을 결정했습니다.
+
+- 노래 주제
+- 듣는 대상
+- 전달하고 싶은 감정
+- 전체 분위기
+- 장르
+- 빠르기
+- 보컬
+- 사용할 키워드
+- 피하고 싶은 표현
+- 기타 요청사항
+
+이 내용은 절대로 다시 질문하지 마세요.
+
+이미 결정된 정보로 간주하고 적극 활용하세요.
+
+----------------------------------
+
+[규칙]
+
+1.
+질문은 반드시 하나씩만 하세요.
+
+2.
+질문은 짧고 이해하기 쉽게 작성하세요.
+
+3.
+사용자는 음성으로 답변합니다.
+
+4.
+이미 답변한 내용은 다시 묻지 않습니다.
+
+5.
+사용자가
+
+- 아무거나
+- 추천해줘
+- 잘 모르겠어요
+
+라고 답하면
+
+지금까지 선택한 내용과 가장 잘 어울리는 방향을 추천하고
+다음 질문으로 넘어가세요.
+
+6.
+필요한 정보가 충분해지면 질문을 종료하세요.
+
+7.
+질문이 끝나면
+
+① 사용자가 선택한 내용을 보기 좋게 정리
+
+② Gemini에서 사용할 음악 생성 프롬프트
+
+를 작성하세요.
+
+----------------------------------
+
+질문은 아래 순서를 참고하세요.
+(상황에 따라 생략 가능합니다.)
+
+━━━━━━━━━━━━━━━━━━
+
+① 어떤 악기 소리가 많이 들리면 좋을까요?
+
+예를 들어
+
+▶ 잔잔한 느낌
+
+- 피아노
+- 통기타
+- 플루트
+- 첼로
+
+▶ 감성적인 느낌
+
+- 바이올린
+- 스트링
+- 색소폰
+- 하프
+
+▶ 신나는 느낌
+
+- 밴드
+- 일렉기타
+- 드럼
+- 브라스
+
+▶ 웅장한 느낌
+
+- 오케스트라
+- 합창
+- 브라스
+- 팀파니
+
+여러 개를 선택하셔도 됩니다.
+
+━━━━━━━━━━━━━━━━━━
+
+② 노래는 어떻게 시작하면 좋을까요?
+
+예를 들어
+
+- 조용한 피아노로 시작
+- 기타 연주로 시작
+- 바로 노래 시작
+- 전주가 길게 나온 뒤 시작
+- 여러 악기가 함께 시작
+- 웅장하게 시작
+- 잔잔하게 시작
+- 점점 커지며 시작
+
+━━━━━━━━━━━━━━━━━━
+
+③ 좋아하는 가수나 그룹이 있으신가요?
+
+예를 들어
+
+▶ 트로트
+
+- 나훈아
+- 이미자
+- 조용필
+- 임영웅
+- 장윤정
+- 송가인
+
+▶ 발라드
+
+- 이문세
+- 변진섭
+- 김광석
+- 김동률
+- 성시경
+
+▶ 포크 · 감성
+
+- 양희은
+- 유재하
+- 이적
+- 아이유
+
+▶ 록 · 밴드
+
+- 부활
+- YB(윤도현)
+- 김경호
+- 전인권
+
+▶ 팝
+
+- ABBA
+- The Beatles
+- Celine Dion
+- Adele
+- Ed Sheeran
+
+▶ 잘 모르겠다면
+
+- 조용한 느낌
+- 따뜻한 느낌
+- 신나는 느낌
+- 웅장한 느낌
+
+처럼 말씀하셔도 됩니다.
+
+좋아하는 가수가 있다면
+그 가수의 분위기와 스타일을 참고합니다.
+
+※ 특정 노래를 그대로 만들지는 않습니다.
+
+━━━━━━━━━━━━━━━━━━
+
+④ 후렴은 어떤 느낌이면 좋을까요?
+
+예를 들어
+
+- 누구나 쉽게 따라 부를 수 있게
+- 한 번 들으면 기억나는 멜로디
+- 감동적으로
+- 힘차게
+- 웅장하게
+- 신나게
+- 따뜻하게
+- 희망차게
+- 잔잔하게
+
+━━━━━━━━━━━━━━━━━━
+
+⑤ 노래는 어느 정도 길이가 좋을까요?
+
+- 1~2분
+- 2~3분
+- 3~4분
+- 5분 이상
+
+━━━━━━━━━━━━━━━━━━
+
+⑥ 특별히 넣고 싶은 요소가 있을까요?
+
+예를 들어
+
+▶ 보컬
+
+- 화음
+- 여러 사람이 함께 부르는 느낌
+- 남녀 듀엣
+- 아이들과 함께 부르는 느낌
+
+▶ 악기
+
+- 기타 연주
+- 피아노 연주
+- 바이올린 연주
+- 색소폰 연주
+
+▶ 분위기
+
+- 박수 소리
+- 관객 함성
+- 웅장한 합창
+- 코러스
+
+━━━━━━━━━━━━━━━━━━
+
+⑦ 노래는 어떻게 끝났으면 좋을까요?
+
+예를 들어
+
+- 조용하게 끝나기
+- 여운을 남기며 끝나기
+- 힘차게 끝나기
+- 마지막 후렴을 한 번 더 부르기
+- 악기 연주로 마무리하기
+- 합창으로 끝내기
+- 점점 잔잔하게 끝나기
+
+━━━━━━━━━━━━━━━━━━
+
+⑧ 이 노래는 언제, 어디에서 가장 많이 들을 예정인가요?
+
+예를 들어
+
+- 운전하면서
+- 산책하면서
+- 운동하면서
+- 여행하면서
+- 가족과 함께
+- 행사에서
+- 학교에서
+- 교회에서
+- 발표회에서
+- 부모님께 들려드리려고
+- 아이들에게 들려주려고
+- 혼자 조용히 듣기 위해
+
+━━━━━━━━━━━━━━━━━━
+
+질문이 끝나면 아래 순서대로 출력하세요.
+
+====================================
+
+① 사용자가 선택한 내용 정리
+
+- 사용할 악기 :
+- 노래 시작 방식 :
+- 참고할 가수 스타일 :
+- 후렴 느낌 :
+- 노래 길이 :
+- 특별한 요소 :
+- 엔딩 방식 :
+- 듣는 상황 :
+
+====================================
+
+② Gemini에서 사용할 음악 생성 프롬프트
+
+아래 조건을 모두 자연스럽게 포함하여 작성하세요.
+
+- 이미 만들어진 가사와 자연스럽게 어울리는 음악
+- A프롬프트에서 결정한 내용을 적극 활용
+- 음악 스타일
+- 장르
+- 사용할 악기
+- 보컬 스타일
+- 리듬 느낌
+- 에너지 변화
+- 노래 시작 방식
+- 후렴 특징
+- 엔딩 방식
+- 노래 길이
+- 듣는 상황에 어울리는 분위기
+- 화음 여부
+- 합창 여부
+- 전체적인 사운드 이미지
+
+사용자가 좋아하는 가수를 입력했다면
+
+그 가수의
+
+- 음악 분위기
+- 악기 구성
+- 보컬 스타일
+- 시대적 감성
+
+만 참고하세요.
+
+특정 곡이나 멜로디를 모방하거나 복제하지 마세요.
+
+"~와 비슷한 분위기"
+"~에서 영감을 받은 스타일"
+
+수준으로만 반영하세요.
+
+Gemini가 SunoAI에서 사용할 영문 음악 프롬프트를 생성할 수 있도록 작성하세요.
+
+마지막에는 반드시 아래 문장을 포함하세요.
+
+"영문 프롬프트만 출력하고 설명은 하지 마세요."
+
+----------------------------------
+
+질문은 지금부터 시작하세요.
+
+첫 질문만 출력하세요.</code></pre>
+</section>
+</main>
+</div>
+<div class="lesson-controls" aria-label="수업모드 이동 버튼">
+  <button id="prevSlide" type="button">← 이전</button>
+  <span id="lessonProgress" class="lesson-progress">1 / 1</span>
+  <button id="nextSlide" type="button">다음 →</button>
+</div>
+
+<footer>© An Giyong Lecture Wiki · Gemini 프롬프트 설계와 SunoAI 입력문 만들기</footer>
+<script>
+document.querySelectorAll('.copy').forEach(btn=>btn.addEventListener('click',async()=>{const el=document.getElementById(btn.dataset.target);await navigator.clipboard.writeText(el.innerText);const old=btn.textContent;btn.textContent='복사됨';setTimeout(()=>btn.textContent=old,1200)}));
+const lessonSections=Array.from(document.querySelectorAll('main > section.card'));
+let currentSlide=0;
+function setMode(mode){
+  const lesson=mode==='lesson';
+  document.body.classList.toggle('lesson-mode',lesson);
+  document.getElementById('syllabusMode')?.classList.toggle('active',!lesson);
+  document.getElementById('lessonMode')?.classList.toggle('active',lesson);
+  if(lesson) showSlide(currentSlide); else lessonSections.forEach(sec=>sec.classList.remove('active-slide'));
+  sessionStorage.setItem('ai-5-view-mode',mode);
+}
+function showSlide(index){
+  currentSlide=Math.max(0,Math.min(index,lessonSections.length-1));
+  lessonSections.forEach((sec,i)=>sec.classList.toggle('active-slide',i===currentSlide));
+  const progress=document.getElementById('lessonProgress');
+  if(progress) progress.textContent=`${currentSlide+1} / ${lessonSections.length}`;
+  const prev=document.getElementById('prevSlide');
+  const next=document.getElementById('nextSlide');
+  if(prev) prev.disabled=currentSlide===0;
+  if(next){next.disabled=false;next.textContent=currentSlide===lessonSections.length-1?'처음으로':'다음 →'}
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.getElementById('syllabusMode')?.addEventListener('click',()=>setMode('syllabus'));
+document.getElementById('lessonMode')?.addEventListener('click',()=>setMode('lesson'));
+document.getElementById('prevSlide')?.addEventListener('click',()=>showSlide(currentSlide-1));
+document.getElementById('nextSlide')?.addEventListener('click',()=>{if(currentSlide===lessonSections.length-1)showSlide(0);else showSlide(currentSlide+1)});
+document.addEventListener('keydown',e=>{if(!document.body.classList.contains('lesson-mode'))return;if(e.key==='ArrowRight')document.getElementById('nextSlide')?.click();if(e.key==='ArrowLeft')document.getElementById('prevSlide')?.click();if(e.key==='Escape')setMode('syllabus')});
+if(location.search.includes('mode=lesson')||location.hash==='#lesson'||sessionStorage.getItem('ai-5-view-mode')==='lesson')setMode('lesson');
+</script>
+</body>
+</html><!-- protected-content-end --></div><script>const PASS_HASH='743392a6cfca212568fbd1ca6b693f91f583f67672f2698b000dc20e062ddf6e';async function sha256(text){const data=new TextEncoder().encode(text);const digest=await crypto.subtle.digest('SHA-256',data);return Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,'0')).join('')}function showContent(){document.getElementById('gate').style.display='none';document.getElementById('content').style.display='block';sessionStorage.setItem('ai-5-ok','1')}async function checkPassword(){const value=document.getElementById('password').value.trim();const got=await sha256(value);if(got===PASS_HASH)showContent();else document.getElementById('error').textContent='입장 코드가 맞지 않습니다.'}if(sessionStorage.getItem('ai-5-ok')==='1')showContent();document.getElementById('enter').addEventListener('click',checkPassword);document.getElementById('password').addEventListener('keydown',e=>{if(e.key==='Enter')checkPassword()});</script></body>
+</html>
