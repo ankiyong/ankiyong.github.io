@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>안기용 강의 자료</title>
+<meta name="description" content="AI 활용 강의에서 쓰는 강의안과 실습 페이지 모음">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root {
+    --paper: #F6F8F7;
+    --ink: #16211C;
+    --board: #1E5A45;
+    --board-deep: #174636;
+    --chalk: #F3CE55;
+    --muted: #56665F;
+    --line: #D3DCD7;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    word-break: keep-all;
+  }
+  .wrap { max-width: 56rem; margin: 0 auto; padding: 0 1.5rem; }
+
+  .board { background: var(--board); color: #fff; }
+  .board .wrap { padding-top: 4.5rem; padding-bottom: 3.25rem; }
+  .board h1 {
+    margin: 0;
+    font-size: clamp(2.5rem, 8vw, 4.5rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+  .board p {
+    margin: 1.25rem 0 0;
+    max-width: 34rem;
+    font-size: 1.1875rem;
+    color: #DCEBE4;
+  }
+
+  main { padding: 2.5rem 0 4rem; }
+  .list { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+  .list li { border-bottom: 1px solid var(--line); }
+  .row {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 0 1.5rem;
+    padding: 1.25rem 0.75rem 1.25rem 1rem;
+    border-left: 6px solid transparent;
+    color: inherit;
+    text-decoration: none;
+  }
+  .row:hover { border-left-color: var(--chalk); background: #EDF2EF; }
+  .row:focus-visible { outline: 3px solid var(--board); outline-offset: -3px; border-left-color: var(--chalk); }
+  .date { color: var(--muted); font-variant-numeric: tabular-nums; padding-top: 0.2rem; font-size: 0.9375rem; }
+  .title { display: block; font-size: 1.3125rem; font-weight: 700; line-height: 1.35; letter-spacing: -0.01em; }
+  .row:hover .title { text-decoration: underline; text-decoration-color: var(--board); text-underline-offset: 0.2em; }
+  .desc { display: block; margin-top: 0.25rem; color: var(--muted); }
+
+  .extra { margin: -0.5rem 0 1rem; padding-left: calc(1rem + 6px + 7.5rem + 1.5rem); }
+  .extra a { color: var(--board-deep); font-weight: 600; text-underline-offset: 0.2em; }
+  .extra a:focus-visible { outline: 3px solid var(--board); outline-offset: 3px; }
+
+  footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9375rem; }
+  footer .wrap { padding-top: 1.5rem; padding-bottom: 2.5rem; }
+
+  @media (max-width: 36rem) {
+    .board .wrap { padding-top: 3rem; padding-bottom: 2.25rem; }
+    .row { grid-template-columns: 1fr; padding-left: 0.75rem; }
+    .date { order: 2; padding-top: 0.5rem; }
+    .extra { padding-left: calc(0.75rem + 6px); }
+  }
+</style>
+</head>
+<body>
+<header class="board">
+  <div class="wrap">
+    <h1>강의 자료</h1>
+    <p>수업에서 안내받은 강의를 골라 들어가세요. 최근에 고친 자료가 위에 있습니다.</p>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <ul class="list">
+      <li>
+        <a class="row" href="20261203/">
+          <span class="date">2026.12.03</span>
+          <span><span class="title">생성형 AI 업무 활용 (12월 3일)</span>
+          <span class="desc">보고서 절차부터 우리 양식 스킬까지, 3시간 실습 강의안</span></span>
+        </a>
+        <p class="extra"><a href="20261203/prompts.html">이 강의의 실습 프롬프트 열기</a></p>
+      </li>
+      <li><a class="row" href="aid-prompts/">
+        <span class="date">2026.12.02</span>
+        <span><span class="title">생성형 AI와 친해지기 실습 프롬프트</span>
+        <span class="desc">대전경찰청 AID 입문과정, 차시별로 골라 복사하는 프롬프트</span></span>
+      </a></li>
+      <li><a class="row" href="chungbuk-ai-presentation/">
+        <span class="date">2026.12.02</span>
+        <span><span class="title">AI로 만드는 자기소개 PPT</span>
+        <span class="desc">충북상업정보고등학교, 프롬프트 두 개로 내용을 정리하고 미리캔버스로 완성</span></span>
+      </a></li>
+      <li><a class="row" href="suno-practice/">
+        <span class="date">2026.12.02</span>
+        <span><span class="title">AI로 노래 만들기, Suno 실습</span>
+        <span class="desc">앱 설치부터 가사와 멜로디 프롬프트, 곡 생성과 수정까지</span></span>
+      </a></li>
+      <li><a class="row" href="police-genai-intro/">
+        <span class="date">2026.12.01</span>
+        <span><span class="title">생성형 AI 입문</span>
+        <span class="desc">대전경찰청 AID 입문과정 「생성형 AI와 친해지기」 강의 장표</span></span>
+      </a></li>
+      <li><a class="row" href="50plus-ai-github-pages/">
+        <span class="date">2026.11.17</span>
+        <span><span class="title">50플러스 AI 교실</span>
+        <span class="desc">4주 과정, AI와 함께 만드는 나의 웹페이지와 앱</span></span>
+      </a></li>
+      <li><a class="row" href="newyear-gif-lecture/">
+        <span class="date">2026.11.13</span>
+        <span><span class="title">움직이는 연하장</span>
+        <span class="desc">그림을 만들고 인사말을 넣어 움직이는 연하장으로 보내기</span></span>
+      </a></li>
+      <li><a class="row" href="20261108/">
+        <span class="date">2026.11.08</span>
+        <span><span class="title">생성형 AI 업무 활용 (11월 8일)</span>
+        <span class="desc">프로젝트 지침, 한글 문서 스킬, 엑셀 함수와 VBA, PPT와 HTML 제작</span></span>
+      </a></li>
+      <li><a class="row" href="food-label-camera-lecture/">
+        <span class="date">2026.11.06</span>
+        <span><span class="title">사진으로 읽는 식품 성분표</span>
+        <span class="desc">ChatGPT 사진 분석으로 외국 식품 성분표 읽기</span></span>
+      </a></li>
+      <li><a class="row" href="ai-day2/">
+        <span class="date">2026.11.04</span>
+        <span><span class="title">AI 콘텐츠 제작 프롬프트</span>
+        <span class="desc">카드뉴스와 영상 제작 프롬프트 모음</span></span>
+      </a></li>
+      <li><a class="row" href="ai-work-lecture-day1/">
+        <span class="date">2026.11.04</span>
+        <span><span class="title">AI와 함께하는 업무, 1일차 실습 안내</span>
+        <span class="desc">업무 문제 찾기부터 정책보고서와 인포그래픽 제작까지</span></span>
+      </a></li>
+      <li><a class="row" href="policy-report-six-steps/">
+        <span class="date">2026.10.20</span>
+        <span><span class="title">AI와 함께 만드는 정책보고서</span>
+        <span class="desc">문제의식에서 카드뉴스까지, 수강생 10단계 실습</span></span>
+      </a></li>
+      <li><a class="row" href="policy-prompt-guide/">
+        <span class="date">2026.10.17</span>
+        <span><span class="title">정책보고서, 한 단계씩</span>
+        <span class="desc">기획부터 최종 검토까지 단계별 프롬프트를 만들어 복사하는 도구</span></span>
+      </a></li>
+      <li><a class="row" href="stock-investment-game/">
+        <span class="date">2026.10.14</span>
+        <span><span class="title">마켓 리그, 우리 반 투자 챌린지</span>
+        <span class="desc">조별로 뉴스를 읽고 가상 종목에 투자하는 수업용 게임</span></span>
+      </a></li>
+      <li><a class="row" href="senior-ai-prompt-notebook/">
+        <span class="date">2026.09.09</span>
+        <span><span class="title">시니어 AI 프롬프트 수첩</span>
+        <span class="desc">빈칸 없이 그대로 복사해 쓰는 프롬프트 모음</span></span>
+      </a></li>
+      <li><a class="row" href="wiki/">
+        <span class="date">2026.08.24</span>
+        <span><span class="title">강의 위키</span>
+        <span class="desc">생성형 AI 기초, Gemini, ChatGPT, Suno 실습 강의 열한 편</span></span>
+      </a></li>
+    </ul>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">강사 안기용</div>
+</footer>
+</body>
+</html>
