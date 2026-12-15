@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>AI로 그리는 나의 진로와 포트폴리오</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --ink:#181d26;--body:#333840;--muted:#5a5f68;--hair:#dddddd;--canvas:#fff;--soft:#f8fafc;--strong:#e0e2e6;
+  --coral:#aa2d00;--forest:#0a2e0e;--cream:#f5e9d4;--peach:#fcab79;--mint:#a8d8c4;--yellow:#f4d35e;--mustard:#d9a441;
+  --blue:#254fad;--ok:#1f7a3a;--bad:#c0392b;
+  --acc:#181d26;--soft-acc:#eef0f3;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--strong)}
+body{font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:var(--body);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,ol,figure,pre{margin:0}
+ul,ol{padding:0;list-style:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.stage{position:fixed;inset:0;overflow:hidden}
+.deck{position:absolute;top:50%;left:50%;width:1280px;height:720px;transform:translate(-50%,-50%) scale(var(--k,1));transform-origin:center}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;padding:42px 64px 62px;background:var(--canvas);overflow:hidden;word-break:keep-all}
+.slide.active{display:flex}
+.notes{display:none}
+
+/* 모듈 색 */
+.m-c{--acc:#aa2d00;--soft-acc:#fbebe4}
+.m-g{--acc:#0a2e0e;--soft-acc:#e4f2ea}
+.m-f{--acc:#8a6200;--soft-acc:#fbf1d8}
+.m-a{--acc:#254fad;--soft-acc:#e8eefb}
+.m-e{--acc:#181d26;--soft-acc:#e9ebef}
+.m-b{--acc:#b3471b;--soft-acc:#fdeadf}
+.m-t{--acc:#0f6b6b;--soft-acc:#e2f1f0}
+
+/* 머리 */
+.hd{flex:0 0 auto;margin-bottom:22px}
+.chip{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;color:var(--acc)}
+.chip .L{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;background:var(--acc);color:#fff;font-size:14px;font-weight:700}
+.chip .kind{margin-left:4px;padding:2px 10px;border:1px solid var(--acc);border-radius:999px;font-size:13px}
+.t{margin-top:10px;color:var(--ink);font-size:36px;font-weight:650;letter-spacing:-.02em;line-height:1.25}
+.lead{margin-top:8px;font-size:20px;line-height:1.5;color:var(--body)}
+.ct{flex:1;min-height:0;display:grid;gap:24px}
+.c2{grid-template-columns:1fr 1fr}
+.c37{grid-template-columns:5fr 7fr}
+.c73{grid-template-columns:7fr 5fr}
+.c3{grid-template-columns:repeat(3,1fr)}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0;min-height:0}
+.foot{position:absolute;left:64px;right:64px;bottom:18px;display:flex;justify-content:space-between;padding-top:10px;border-top:1px solid var(--hair);font-size:13px;color:var(--muted)}
+.foot .n{font-variant-numeric:tabular-nums}
+.dark{background:var(--ink);color:#e8eaee}
+.dark .foot{border-color:#333a46;color:#9aa1ad}
+
+/* 공통 부품 */
+.card{padding:20px 22px;border-radius:12px;background:var(--soft)}
+.card.acc{background:var(--soft-acc)}
+.card h3{font-size:19px;font-weight:650;color:var(--ink);margin-bottom:10px}
+.body{font-size:18px;line-height:1.55}
+.small{font-size:15px;line-height:1.5;color:var(--muted)}
+.em{color:var(--acc);font-weight:650}
+.key{display:inline;background:linear-gradient(transparent 58%,color-mix(in srgb,var(--acc) 22%,transparent) 58%);font-weight:650;color:var(--ink)}
+.steps{display:flex;flex-direction:column;gap:12px}
+.steps li{display:flex;gap:12px;align-items:flex-start;font-size:18px;line-height:1.5}
+.steps li .no{flex:0 0 28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:700;margin-top:1px}
+.chk{display:flex;flex-direction:column;gap:9px}
+.chk li{position:relative;padding-left:30px;font-size:17px;line-height:1.5}
+.chk li::before{content:"";position:absolute;left:0;top:4px;width:20px;height:20px;border-radius:6px;border:2px solid var(--acc)}
+.chk li::after{content:"";position:absolute;left:6px;top:7px;width:6px;height:11px;border:solid var(--acc);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;vertical-align:2px;margin-right:8px}
+.tag.basic{background:var(--ink);color:#fff}
+.tag.chal{background:var(--yellow);color:var(--ink)}
+.pill{display:inline-block;padding:3px 12px;border-radius:999px;background:var(--soft-acc);color:var(--acc);font-size:14px;font-weight:600}
+code,.mono{font-family:"D2Coding","Consolas","Pretendard",monospace}
+
+/* 프롬프트 카드 */
+.pr{position:relative;padding:22px 20px 16px;border-radius:12px;background:var(--ink);color:#eef0f4;font-size:16px;line-height:1.6;white-space:pre-wrap;word-break:keep-all}
+.pr .id{position:absolute;top:-12px;left:16px;padding:2px 11px;border-radius:999px;background:var(--acc);color:#fff;font-size:13px;font-weight:700;white-space:nowrap}
+.m-e .pr .id{background:#5a6170}
+.pr .cp{position:absolute;top:-12px;right:14px;padding:2px 11px;border:1px solid #4a5260;border-radius:999px;background:#2a303b;color:#e3e6eb;font-size:12px;font-weight:600}
+.pr .cp:hover{background:#3a414e}
+.pr .hl{color:#ffcfae;font-weight:600}
+.pr .ph{color:#f4d35e}
+.pr.sm{font-size:15px;line-height:1.55;padding-top:20px}
+.col>.pr+*,.col>*+.pr{margin-top:6px}
+
+/* 창 모형 */
+.win{display:flex;flex-direction:column;border:1px solid var(--hair);border-radius:12px;background:#fff;overflow:hidden;box-shadow:0 10px 30px rgba(24,29,38,.08)}
+.win .bar{display:flex;align-items:center;gap:6px;height:34px;padding:0 12px;background:var(--soft);border-bottom:1px solid var(--hair);font-size:13px;color:var(--muted)}
+.win .bar i{width:10px;height:10px;border-radius:50%;background:#d5d8de}
+.win .bar span{margin-left:8px}
+.win .in{padding:16px;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
+.msg{max-width:88%;padding:11px 14px;border-radius:12px;font-size:15.5px;line-height:1.55}
+.msg.u{align-self:flex-end;background:var(--soft-acc);color:var(--ink)}
+.msg.ai{align-self:flex-start;border:1px solid var(--hair);background:#fff}
+.typing{display:inline-flex;gap:4px;align-self:flex-start;padding:12px 14px;border:1px solid var(--hair);border-radius:12px}
+.typing i{width:7px;height:7px;border-radius:50%;background:#9aa1ad;animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+
+/* 표 */
+table.tb{width:100%;border-collapse:collapse;font-size:16px;line-height:1.45}
+.tb th{text-align:left;font-weight:650;color:var(--ink);padding:9px 10px;border-bottom:2px solid var(--ink);font-size:15px}
+.tb td{padding:9px 10px;border-bottom:1px solid var(--hair);vertical-align:top}
+.ok{color:var(--ok);font-weight:650}.bad{color:var(--bad);font-weight:650}
+
+/* 간지 */
+.slide.div{padding:0;display:none;grid-template-columns:440px 1fr}
+.slide.div.active{display:grid}
+.div .lp{position:relative;padding:52px 48px;background:var(--acc);color:#fff;display:flex;flex-direction:column;overflow:hidden}
+.div .lp .big{font-size:220px;font-weight:800;line-height:.9;letter-spacing:-.04em;opacity:.16;position:absolute;right:-14px;bottom:-28px}
+.div .lp .k{font-size:15px;font-weight:600;opacity:.8}
+.div .lp h2{margin-top:14px;font-size:40px;font-weight:700;line-height:1.2;letter-spacing:-.02em}
+.div .lp p{margin-top:18px;font-size:19px;line-height:1.55;opacity:.92}
+.div .lp .mode{margin-top:auto;display:inline-block;align-self:flex-start;padding:5px 14px;border:1px solid rgba(255,255,255,.6);border-radius:999px;font-size:14px}
+.div .rp{position:relative;padding:52px 56px 70px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.div .rp .lab{font-size:14px;font-weight:700;color:var(--acc);letter-spacing:.02em}
+.div .foot{left:496px}
+
+/* 애니메이션 */
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.5)}70%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+@keyframes fadeout{to{opacity:0;visibility:hidden}}
+@keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 45%,transparent)}50%{box-shadow:0 0 0 10px transparent}}
+@keyframes growx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes growy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.a,.p{opacity:0}
+.slide.active .a{animation:up .6s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--d,0) * 1s)}
+.slide.active .p{animation:pop .55s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--d,0) * 1s)}
+.slide.active .gone{animation:fadeout .3s forwards;animation-delay:calc(var(--d,0) * 1s)}
+
+/* 진행 표시, 노트 */
+#bar{position:fixed;left:0;top:0;height:3px;background:var(--coral);transition:width .3s;z-index:5}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:42vh;overflow:auto;padding:18px 28px 22px;background:rgba(24,29,38,.96);color:#e8eaee;font-size:16px;line-height:1.6;z-index:6}
+#notes h4{margin:0 0 6px;font-size:14px;color:#fcab79}
+#notes ul{list-style:disc;padding-left:20px}
+#notes li+li{margin-top:4px}
+#ctl{position:fixed;left:50%;transform:translateX(-50%);bottom:10px;z-index:7;display:flex;align-items:center;gap:6px;padding:6px;border-radius:12px;background:rgba(24,29,38,.82);color:#fff;font-size:13px;opacity:.15;transition:opacity .25s}
+#ctl:hover,body.moving #ctl{opacity:1}
+#ctl button{min-width:34px;height:32px;padding:0 10px;border:0;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;font-size:13px;font-weight:600}
+#ctl button:hover{background:rgba(255,255,255,.28)}
+#ctl #cnt{min-width:64px;text-align:center;font-variant-numeric:tabular-nums}
+.stage{cursor:default}
+#tvbox{position:fixed;inset:0;z-index:20;background:#000;display:grid;place-items:center}
+#tvbox[hidden]{display:none}
+#tvbox video{width:100%;height:100%;object-fit:contain}
+#tvskip{position:fixed;right:18px;bottom:18px;padding:8px 14px;border:0;border-radius:8px;background:rgba(0,0,0,.55);color:#fff;font-size:14px;opacity:.5}
+#tvskip:hover{opacity:1}
+@media (prefers-reduced-motion:reduce){
+  .a,.p{opacity:1!important;animation:none!important}
+  *{animation-duration:.01s!important;animation-iteration-count:1!important}
+}
+</style>
+<style>
+.ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto}
+.ic svg{width:62%;height:62%}
+.ic.hu{background:#1f232b;color:#1f232b}
+.ic.ro{background:#254fad;color:#254fad}
+.ic.lg{width:150px;height:150px}
+.ic.md{width:104px;height:104px}
+.logo{position:absolute;top:14px;right:24px;height:28px;z-index:5}
+.dark .logo{background:#fff;padding:5px 9px;border-radius:8px;height:38px}
+.nologo .logo{display:none}
+.biglogo{position:absolute;width:264px;height:auto}
+.s-mid{align-items:center;padding-top:0;padding-bottom:0}
+.s-mid h2{font-size:52px;font-weight:750;color:#fff;letter-spacing:-.02em;line-height:1.2}
+.s-mid .qr{display:block;background:#fff}
+.s-mid .biglogo{left:508px;top:574px}
+.s-agd .box{flex:none;height:470px;margin-top:6px;position:relative;border:1px solid var(--hair);border-radius:16px}
+.s-agd .lab{position:absolute;font-size:22px;font-weight:750;color:var(--ink);text-align:center}
+.s-agd .cap{position:absolute;font-size:16px;font-weight:700;color:var(--muted);text-align:center}
+.s-agd svg.ar{position:absolute;left:0;top:0;width:100%;height:100%}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div class="stage"><div class="deck" id="deck">
+
+<style>
+/* 이 강의에서 함께 쓰는 부품 */
+.bn{flex:0 0 auto;margin-top:16px;padding:13px 18px;border-radius:10px;background:var(--soft-acc);font-size:18px;font-weight:600;color:var(--ink);line-height:1.45}
+.bn b{color:var(--acc)}
+.src{flex:0 0 auto;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.bl{display:flex;flex-direction:column;gap:8px}
+.bl li{position:relative;padding-left:17px;font-size:18px;line-height:1.5}
+.bl li::before{content:"";position:absolute;left:0;top:11px;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.tile{padding:22px 24px;border-radius:12px;border:1px solid var(--hair);display:flex;flex-direction:column;gap:8px;min-width:0}
+.tile.on{background:var(--soft-acc);border-color:var(--acc)}
+.tile .k{font-size:14px;font-weight:700;color:var(--acc)}
+.tile .n{font-size:46px;font-weight:800;color:var(--ink);line-height:1.05;letter-spacing:-.02em}
+.tile .n small{font-size:20px;font-weight:700;margin-left:3px}
+.tile h3{font-size:22px;font-weight:750;color:var(--ink);line-height:1.3}
+.tile p{font-size:17px;line-height:1.5}
+.fl{display:flex;align-items:stretch;gap:10px}
+.fl>.st{flex:1;min-width:0;padding:18px 18px;border-radius:12px;background:var(--soft);display:flex;flex-direction:column;gap:6px}
+.fl>.st.on{background:var(--soft-acc)}
+.fl>.ar{align-self:center;font-size:24px;font-weight:800;color:var(--acc)}
+.st .k{font-size:13.5px;font-weight:700;color:var(--acc)}
+.st h3{font-size:19.5px;font-weight:750;color:var(--ink);line-height:1.3}
+.st p{font-size:16.5px;line-height:1.5}
+.done{padding:14px 18px;border-radius:10px;border:2px solid var(--acc);font-size:17px;line-height:1.5;color:var(--ink)}
+.done b{color:var(--acc)}
+.lv{display:flex;flex-direction:column;gap:10px}
+.lv li{font-size:17px;line-height:1.5}
+.mdbox{font-family:"D2Coding","Consolas","Pretendard",monospace}
+/* 교실 화면에 맞춘 글자 크기 */
+.bn{font-size:20px}
+.bl li{font-size:20px}.bl li::before{top:13px}
+.done{font-size:19px}
+.lv li{font-size:19.5px}
+.steps li{font-size:20px}
+.card h3{font-size:22px}
+.body{font-size:20px}
+.small{font-size:16.5px}
+.pr.sm{font-size:17.5px;line-height:1.62}
+table.tb{font-size:19.5px}.tb th{font-size:16.5px}.tb td{padding:12px 10px}
+.tile{justify-content:center;padding:26px 28px}
+.tile .k{font-size:17px}
+.tile .n{font-size:70px}.tile .n small{font-size:26px}
+.tile h3{font-size:28px}
+.tile p{font-size:20px}
+.tile.cp{flex:1;padding:14px 20px}
+.tile.cp h3{font-size:22px}
+.tile.cp p{font-size:18px}
+.tile.cp .k{font-size:15px}
+.fl.xl>.st{padding:26px 22px;gap:10px}
+.fl.xl .st .k{font-size:16px}
+.fl.xl .st h3{font-size:24px}
+.fl.xl .st p{font-size:19px}
+.fl .st h3{font-size:21px}.fl .st p{font-size:17.5px}.fl .st .k{font-size:15px}
+/* 12-10 피드백: 상자를 화면 높이만큼 늘리지 않고, 내용 덩어리를 세로 가운데에 둔다 */
+.ct{align-content:center}
+.col{justify-content:center}
+.ct.fill{align-content:stretch}
+.ct>.tile{min-height:260px}
+</style>
+
+<section class="slide dark s-cover nologo" data-mod="">
+  <style>
+    .s-cover{justify-content:center;padding-left:96px}
+    .s-cover h1{font-size:60px;font-weight:750;line-height:1.18;letter-spacing:-.03em;color:#fff}
+    .s-cover .sub{margin-top:22px;font-size:24px;color:#c4c9d2}
+    .s-cover .pf{position:absolute;right:96px;top:150px;width:360px;height:400px;border-radius:16px;background:#fff;box-shadow:0 24px 60px rgba(0,0,0,.4);padding:28px 26px;transform:rotate(3deg);color:var(--ink)}
+    .s-cover .pf .av{width:58px;height:58px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;font-size:26px;font-weight:800}
+    .s-cover .pf .nm{margin-top:14px;font-size:22px;font-weight:750}
+    .s-cover .pf .ln{margin-top:4px;font-size:14.5px;color:var(--muted);line-height:1.45}
+    .s-cover .pf .cs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
+    .s-cover .pf .cs div{padding:12px 8px;border-radius:10px;font-size:13px;font-weight:700;text-align:center;line-height:1.3}
+    .s-cover .pf .cs div:nth-child(1){background:#fbebe4;color:#aa2d00}
+    .s-cover .pf .cs div:nth-child(2){background:#e8eefb;color:#254fad}
+    .s-cover .pf .cs div:nth-child(3){background:#e4f2ea;color:#0a2e0e}
+    .s-cover .pf .rd{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:22px;position:relative}
+    .s-cover .pf .rd::before{content:"";position:absolute;left:8%;right:8%;top:9px;height:2px;background:var(--strong)}
+    .s-cover .pf .rd span{position:relative;padding-top:26px;font-size:12.5px;font-weight:700;text-align:center;color:var(--body)}
+    .s-cover .pf .rd span::before{content:"";position:absolute;left:50%;top:2px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--ink)}
+    .s-cover .pf i{display:block;height:9px;border-radius:5px;background:#e0e2e6;margin-top:12px}
+    .s-cover .pf i.s{width:62%}
+    .slide.active .pf{animation:up .8s cubic-bezier(.2,.7,.2,1) both;animation-delay:.3s}
+    .s-cover .stamp{position:absolute;right:70px;bottom:120px;padding:9px 16px;border:3px solid var(--peach);border-radius:10px;color:var(--peach);font-size:20px;font-weight:800;transform:rotate(-8deg);background:var(--ink)}
+  </style>
+  <h1 class="a" style="--d:.25">계룡고등학교<br>AI 커리어 Level Up</h1>
+  <img class="biglogo a" style="--d:.45;left:498px;top:572px" src="img/logo_big.png" alt="EID Consulting Platform">
+  <div class="pf">
+    <div class="av">김</div>
+    <p class="nm">김하늘</p>
+    <p class="ln">이야기를 영상으로 정리해 전하는 것을 좋아하는 고1</p>
+    <div class="cs"><div>끝까지<br>다듬기</div><div>한눈에<br>정리하기</div><div>쉽게<br>설명하기</div></div>
+    <div class="rd"><span>고1</span><span>고2</span><span>고3</span><span>졸업 후</span></div>
+    <i></i><i class="s"></i>
+  </div>
+  <div class="stamp p" style="--d:1.2">오늘 만들 것</div>
+  <aside class="notes"><h4>여는 말</h4><ul><li>완성된 예시 포트폴리오를 주소로 열어 먼저 보여 준다. "오늘 이것을 만들어 갑니다."</li><li>"이걸 왜 AI와 만들까요?"로 트렌드로 넘어간다.</li></ul></aside>
+</section>
+<section class="slide dark s-mid nologo" data-mod="">
+  <h2 class="a" style="--d:.1;margin-top:44px">수업 자료 준비</h2>
+  <p class="a" style="--d:.25;margin-top:16px;font-size:26px;font-weight:750;color:#2f6fd6">Padlet.com</p>
+  <img class="qr a" style="--d:.4;margin-top:12px;width:360px;height:360px" src="img/qr_padlet.png" alt="Padlet QR 코드">
+  <img class="biglogo" src="img/logo_big.png" alt="EID Consulting Platform">
+</section>
+<section class="slide m-e s-top3" data-mod="AI와 미래 직업 트렌드">
+  <style>
+    .s-top3 .pod{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:end;height:100%}
+    .s-top3 .pc{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+    .s-top3 .pc .nm{font-size:54px;font-weight:800;color:var(--ink);letter-spacing:-.03em;line-height:1}
+    .s-top3 .pc .st{width:100%;margin-top:18px;border-radius:14px 14px 0 0;background:var(--soft-acc);display:grid;place-items:center;transform-origin:bottom}
+    .s-top3 .pc .st b{font-size:64px;font-weight:800;color:#9aa1ad;line-height:1}
+    .s-top3 .pc .st b small{font-size:26px;font-weight:700;margin-left:2px}
+    .s-top3 .p1 .st{height:290px;background:var(--ink)}.s-top3 .p1 .st b{color:#fff}
+    .s-top3 .p2 .st{height:210px;background:#5a6170}.s-top3 .p2 .st b{color:#fff}
+    .s-top3 .p3 .st{height:140px;background:var(--peach)}.s-top3 .p3 .st b{color:var(--ink)}
+    .s-top3 .p3 .nm{color:var(--coral)}
+    .slide.active.s-top3 .st{animation:growy .9s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d) * 1s)}
+  </style>
+  <div class="hd"><div class="chip"><span class="L">0</span>AI와 미래 직업 트렌드</div>
+    <h2 class="t">세계 AI 패권 순위</h2></div>
+  <div class="ct">
+    <div class="pod">
+      <div class="pc p2"><p class="nm a" style="--d:.9">중국</p><div class="st" style="--d:.5"><b>2<small>위</small></b></div></div>
+      <div class="pc p1"><p class="nm a" style="--d:.6">미국</p><div class="st" style="--d:.2"><b>1<small>위</small></b></div></div>
+      <div class="pc p3"><p class="nm a" style="--d:1.2">한국</p><div class="st" style="--d:.8"><b>3<small>위</small></b></div></div>
+    </div>
+  </div>
+  <aside class="notes"><h4>트렌드 ① AI 패권 경쟁의 현주소</h4><ul><li>장표를 넘기기 전에 묻는다: "AI를 가장 잘하는 나라 세 곳을 꼽으면?" 손을 들어 답하게 한다.</li><li>"3위"는 어떤 기준의 3위인지 함께 말한다(아티피셜 애널리시스 평가, 스탠퍼드 AI 인덱스의 주목할 만한 AI 모델 수). [원문 확인 전]</li></ul></aside>
+</section>
+
+<section class="slide m-e s-db" data-mod="AI와 미래 직업 트렌드">
+  <style>
+    .s-db .ct{grid-template-columns:repeat(3,1fr);gap:20px}
+    .s-db .ch{display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:var(--ink);min-height:0}
+    .s-db .ch .im{flex:1;min-height:0;background:#0d1017;display:grid;place-items:center;overflow:hidden}
+    .s-db .ch .im img{width:100%;height:100%;object-fit:cover;object-position:center 18%;display:block}
+    .s-db .ch .im.kr img{object-position:center}
+    .s-db .ch .im .qm{font-size:210px;font-weight:800;color:var(--peach);line-height:1}
+    .s-db .ch .cap{flex:0 0 auto;padding:16px 20px 18px;display:flex;align-items:baseline;gap:12px;color:#fff}
+    .s-db .ch .cap b{font-size:30px;font-weight:800;letter-spacing:-.02em}
+    .s-db .ch .cap span{font-size:21px;font-weight:600;color:#c4c9d2}
+    .s-db .ch.kr .cap b{color:var(--peach)}
+    .s-db .ch .rk{position:absolute}
+  </style>
+  <div class="hd"><div class="chip"><span class="L">0</span>AI와 미래 직업 트렌드</div>
+    <h2 class="t">드래곤볼로 옮겨 보면, 한국은 누구일까요?</h2></div>
+  <div class="ct">
+    <div class="ch a" style="--d:.1"><div class="im"><img src="img/goku.jpg" alt="손오공"></div><p class="cap"><b>미국</b><span>손오공</span></p></div>
+    <div class="ch a" style="--d:.5"><div class="im"><img src="img/vegeta.webp" alt="베지터"></div><p class="cap"><b>중국</b><span>베지터</span></p></div>
+    <div class="ch kr a" style="--d:1"><div class="im"><span class="qm p" style="--d:1.4">?</span></div><p class="cap"><b>한국</b><span>그렇다면 한국은?</span></p></div>
+  </div>
+  <aside class="notes"><h4>트렌드 ① 드래곤볼로 연결</h4><ul><li>드래곤볼을 모르는 학생을 위해 한 줄 설명을 먼저 한다: 손오공은 주인공, 베지터는 그 맞수다.</li><li>"그렇다면 한국은 누구일까요?" 몇 명에게 답을 듣고 넘긴다.</li></ul></aside>
+</section>
+
+<section class="slide m-e s-db s-db2" data-mod="AI와 미래 직업 트렌드">
+  <div class="hd"><div class="chip"><span class="L">0</span>AI와 미래 직업 트렌드</div>
+    <h2 class="t">한국은 크리링입니다</h2></div>
+  <div class="ct">
+    <div class="ch"><div class="im"><img src="img/goku.jpg" alt="손오공"></div><p class="cap"><b>미국</b><span>손오공</span></p></div>
+    <div class="ch"><div class="im"><img src="img/vegeta.webp" alt="베지터"></div><p class="cap"><b>중국</b><span>베지터</span></p></div>
+    <div class="ch kr p" style="--d:.3"><div class="im kr"><img src="img/krillin.jpg" alt="크리링"></div><p class="cap"><b>한국</b><span>크리링</span></p></div>
+  </div>
+  <p class="bn a" style="--d:1">크리링은 지구인 가운데 가장 강합니다. <b>하지만 앞의 둘과는 급이 다릅니다.</b></p>
+  <aside class="notes"><h4>트렌드 ① 한국은 크리링</h4><ul><li>크리링은 지구인 최강이지만 외계인 주인공들에게는 한참 못 미친다.</li><li>2등과 3등 사이가 3등과 그 아래보다 훨씬 멀다. 그래도 3등이라는 것이 무슨 뜻인지 다음 장에서 본다.</li></ul></aside>
+</section>
+
+<section class="slide m-e s-cake" data-mod="AI와 미래 직업 트렌드">
+  <style>
+    .s-cake .ct{grid-template-columns:600px 1fr;gap:40px;align-items:center}
+    .s-cake .ck{display:flex;flex-direction:column;align-items:center;gap:7px}
+    .s-cake .tr{display:flex;align-items:center;justify-content:center;gap:14px;height:76px;padding:0 22px;border-radius:12px;background:var(--soft-acc);color:var(--ink)}
+    .s-cake .tr i{font-style:normal;font-size:16px;font-weight:800;color:var(--muted);white-space:nowrap}
+    .s-cake .tr b{font-size:25px;font-weight:750;white-space:nowrap}
+    .s-cake .t5{width:52%;background:var(--peach)}.s-cake .t5 i{color:#7a3a12}
+    .s-cake .t4{width:64%;background:#d9dce2}
+    .s-cake .t3{width:76%;background:#b9bec8}
+    .s-cake .t2{width:88%;background:#5a6170;color:#fff}.s-cake .t2 i{color:#d6d9df}
+    .s-cake .t1{width:100%;background:var(--ink);color:#fff}.s-cake .t1 i{color:#c4c9d2}
+    .s-cake .say{font-size:30px;font-weight:700;line-height:1.45;color:var(--ink);letter-spacing:-.02em}
+    .s-cake .fin{margin-top:26px;padding:24px 26px;border-radius:14px;background:var(--ink);color:#fff;font-size:34px;font-weight:800;line-height:1.35;letter-spacing:-.02em}
+    .s-cake .fin em{font-style:normal;color:var(--peach)}
+  </style>
+  <div class="hd"><div class="chip"><span class="L">0</span>AI와 미래 직업 트렌드</div>
+    <h2 class="t">AI 산업은 5단 케이크입니다</h2></div>
+  <div class="ct">
+    <div class="ck">
+      <div class="tr t5 a" style="--d:1.3"><i>5단</i><b>AI 서비스</b></div>
+      <div class="tr t4 a" style="--d:1"><i>4단</i><b>AI 모델</b></div>
+      <div class="tr t3 a" style="--d:.7"><i>3단</i><b>데이터 센터</b></div>
+      <div class="tr t2 a" style="--d:.4"><i>2단</i><b>반도체</b></div>
+      <div class="tr t1 a" style="--d:.1"><i>1단</i><b>에너지 (전기)</b></div>
+    </div>
+    <div>
+      <p class="say a" style="--d:1.7">다섯 단을 모두 갖춰야<br>AI의 <span class="key">시작점</span>에 설 수 있습니다.</p>
+      <p class="fin a" style="--d:2.2">한국은 그 <em>시작점</em>에<br>섰습니다.</p>
+    </div>
+  </div>
+  <aside class="notes"><h4>트렌드 ① 5단 케이크</h4><ul><li>아래 단이 없으면 위 단을 올릴 수 없다. 전기 → 반도체 → 데이터 센터 → AI 모델 → AI 서비스 순서로 쌓인다.</li><li>다섯 단을 모두 가진 나라는 손에 꼽는다. 크리링이어도 3위인 까닭이다.</li><li>끝에서 묻는다: "나라들은 왜 이렇게까지 경쟁할까?"</li></ul></aside>
+</section>
+
+
+<section class="slide m-e" data-mod="AI와 미래 직업 트렌드">
+  <div class="hd"><div class="chip"><span class="L">0</span>AI와 미래 직업 트렌드</div>
+    <h2 class="t">AI는 '생각하는 일'의 일부를 대신합니다</h2></div>
+  <div class="ct c3">
+    <div class="tile a" style="--d:.1"><p class="k">증기기관</p><h3>근육이 하던 일</h3><p>사람과 가축의 힘으로 하던 일을 기계가 대신했습니다.</p></div>
+    <div class="tile a" style="--d:.35"><p class="k">컴퓨터</p><h3>계산</h3><p>사람이 손으로 하던 계산과 기록을 대신했습니다.</p></div>
+    <div class="tile on a" style="--d:.6"><p class="k">AI</p><h3>글쓰기 · 정리 · 분석</h3><p>초안을 쓰고, 자료를 간추리고, 따져 보는 일의 일부를 대신합니다.</p></div>
+  </div>
+  <p class="bn a" style="--d:.9">생산수단이 바뀌면 일하는 방식이 통째로 바뀝니다. <b>그래서 나라들이 이렇게까지 경쟁합니다.</b></p>
+  <aside class="notes"><h4>트렌드 ② 생산수단의 혁명</h4><ul><li>앞 장의 질문 "나라들은 왜 이렇게까지 경쟁할까?"에 대한 답이다.</li><li>다음 장: 그러면 일터에서는 무엇이 달라졌는가.</li></ul></aside>
+</section>
+
+<section class="slide m-e s-ag" data-mod="AI와 미래 직업 트렌드">
+  <style>
+    .s-ag .ct{gap:20px}
+    .s-ag .tile{justify-content:flex-start;padding:24px 26px;gap:6px}
+    .s-ag .tile.on{border-width:2px}
+    .s-ag .tile h3{font-size:23px}
+    .s-ag .pic{margin:14px 0 12px;height:150px;border-radius:12px;background:var(--canvas-2,#f4f5f7);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+    .s-ag .tile.on .pic{background:#fff}
+    .s-ag .row{display:flex;align-items:center;gap:12px}
+    .s-ag .plus{font-size:26px;font-weight:700;color:var(--muted)}
+    .s-ag .tile p.d{font-size:17.5px;line-height:1.55;color:var(--body)}
+    .s-ag .tile.dim .k,.s-ag .tile.dim h3,.s-ag .tile.dim p.d,.s-ag .tile.dim .plus{color:#c3c7ce}
+    .s-ag .tile.dim .ic{background:#dfe2e6;color:#dfe2e6}
+  </style>
+  <div class="hd"><div class="chip"><span class="L">0</span>AI와 미래 직업 트렌드<span class="kind">세 단계</span></div>
+    <h2 class="t">어시스턴트와 에이전트의 경계</h2></div>
+  <div class="ct c3">
+    <div class="tile a" style="--d:0.10"><p class="k">1단계</p><h3>사람 – AI 어시스턴트 협업</h3><div class="pic"><div class="row"><span class="ic hu"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.6" r="4" fill="#fff"/><path d="M4.2 21c0-4.5 3.5-7.6 7.8-7.6s7.8 3.1 7.8 7.6z" fill="#fff"/><path d="M11.1 13.7h1.8l-.3 4.6-.6.9-.6-.9z" fill="currentColor"/></svg></span><span class="plus">+</span><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span></div></div><p class="d">AI가 반복적인 업무를 보조해 사람의 효율을 높입니다.</p></div>
+    <div class="tile a" style="--d:0.35"><p class="k">2단계</p><h3>사람 – AI 에이전트 협업</h3><div class="pic"><div class="row"><span class="ic hu"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.6" r="4" fill="#fff"/><path d="M4.2 21c0-4.5 3.5-7.6 7.8-7.6s7.8 3.1 7.8 7.6z" fill="#fff"/><path d="M11.1 13.7h1.8l-.3 4.6-.6.9-.6-.9z" fill="currentColor"/></svg></span></div><div class="row"><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span></div></div><p class="d">에이전트가 팀의 디지털 동료로 합류해, 사람의 지시에 따라 전략 수립 같은 구체적인 업무를 합니다.</p></div>
+    <div class="tile a" style="--d:0.60"><p class="k">3단계</p><h3>사람 주도, AI 에이전트 운영</h3><div class="pic"><div class="row"><span class="ic hu"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.6" r="4" fill="#fff"/><path d="M4.2 21c0-4.5 3.5-7.6 7.8-7.6s7.8 3.1 7.8 7.6z" fill="#fff"/><path d="M11.1 13.7h1.8l-.3 4.6-.6.9-.6-.9z" fill="currentColor"/></svg></span><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span></div><div class="row"><span class="ic hu"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.6" r="4" fill="#fff"/><path d="M4.2 21c0-4.5 3.5-7.6 7.8-7.6s7.8 3.1 7.8 7.6z" fill="#fff"/><path d="M11.1 13.7h1.8l-.3 4.6-.6.9-.6-.9z" fill="currentColor"/></svg></span><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span></div></div><p class="d">사람이 방향을 정하면 에이전트가 전체 업무 흐름을 이끌고, 필요할 때 사람이 개입합니다.</p></div>
+  </div>
+  <aside class="notes"><h4>어시스턴트와 에이전트의 경계 · 세 단계</h4><ul><li>AI와 일하는 방식이 세 단계로 바뀌고 있다. 지금 학생들이 쓰는 ChatGPT 채팅은 1단계다.</li><li>세 단계를 한 번 훑고, 다음 장부터 한 단계씩 짚는다.</li></ul></aside>
+</section>
+
+<section class="slide m-e s-ag" data-mod="AI와 미래 직업 트렌드">
+  <style>
+    .s-ag .ct{gap:20px}
+    .s-ag .tile{justify-content:flex-start;padding:24px 26px;gap:6px}
+    .s-ag .tile.on{border-width:2px}
+    .s-ag .tile h3{font-size:23px}
+    .s-ag .pic{margin:14px 0 12px;height:150px;border-radius:12px;background:var(--canvas-2,#f4f5f7);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+    .s-ag .tile.on .pic{background:#fff}
+    .s-ag .row{display:flex;align-items:center;gap:12px}
+    .s-ag .plus{font-size:26px;font-weight:700;color:var(--muted)}
+    .s-ag .tile p.d{font-size:17.5px;line-height:1.55;color:var(--body)}
+    .s-ag .tile.dim .k,.s-ag .tile.dim h3,.s-ag .tile.dim p.d,.s-ag .tile.dim .plus{color:#c3c7ce}
+    .s-ag .tile.dim .ic{background:#dfe2e6;color:#dfe2e6}
+  </style>
+  <div class="hd"><div class="chip"><span class="L">0</span>AI와 미래 직업 트렌드<span class="kind">1단계</span></div>
+    <h2 class="t">어시스턴트와 에이전트의 경계</h2></div>
+  <div class="ct c3">
+    <div class="tile on a" style="--d:0.10"><p class="k">1단계</p><h3>사람 – AI 어시스턴트 협업</h3><div class="pic"><div class="row"><span class="ic hu"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.6" r="4" fill="#fff"/><path d="M4.2 21c0-4.5 3.5-7.6 7.8-7.6s7.8 3.1 7.8 7.6z" fill="#fff"/><path d="M11.1 13.7h1.8l-.3 4.6-.6.9-.6-.9z" fill="currentColor"/></svg></span><span class="plus">+</span><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span></div></div><p class="d">AI가 반복적인 업무를 보조해 사람의 효율을 높입니다.</p></div>
+    <div class="tile dim a" style="--d:0.35"><p class="k">2단계</p><h3>사람 – AI 에이전트 협업</h3><div class="pic"><div class="row"><span class="ic hu"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.6" r="4" fill="#fff"/><path d="M4.2 21c0-4.5 3.5-7.6 7.8-7.6s7.8 3.1 7.8 7.6z" fill="#fff"/><path d="M11.1 13.7h1.8l-.3 4.6-.6.9-.6-.9z" fill="currentColor"/></svg></span></div><div class="row"><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span></div></div><p class="d">에이전트가 팀의 디지털 동료로 합류해, 사람의 지시에 따라 전략 수립 같은 구체적인 업무를 합니다.</p></div>
+    <div class="tile dim a" style="--d:0.60"><p class="k">3단계</p><h3>사람 주도, AI 에이전트 운영</h3><div class="pic"><div class="row"><span class="ic hu"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.6" r="4" fill="#fff"/><path d="M4.2 21c0-4.5 3.5-7.6 7.8-7.6s7.8 3.1 7.8 7.6z" fill="#fff"/><path d="M11.1 13.7h1.8l-.3 4.6-.6.9-.6-.9z" fill="currentColor"/></svg></span><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span></div><div class="row"><span class="ic hu"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.6" r="4" fill="#fff"/><path d="M4.2 21c0-4.5 3.5-7.6 7.8-7.6s7.8 3.1 7.8 7.6z" fill="#fff"/><path d="M11.1 13.7h1.8l-.3 4.6-.6.9-.6-.9z" fill="currentColor"/></svg></span><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span></div></div><p class="d">사람이 방향을 정하면 에이전트가 전체 업무 흐름을 이끌고, 필요할 때 사람이 개입합니다.</p></div>
+  </div>
+  <aside class="notes"><h4>어시스턴트와 에이전트의 경계 · 1단계</h4><ul><li>사람 – AI 어시스턴트 협업: AI가 반복적인 업무를 보조해 사람의 효율을 높입니다.</li></ul></aside>
+</section>
+
+<section class="slide m-e s-agd" data-mod="AI와 미래 직업 트렌드">
+  <div class="hd"><div class="chip"><span class="L">0</span>AI와 미래 직업 트렌드<span class="kind">1단계 · 자세히</span></div>
+    <h2 class="t">어시스턴트와 에이전트의 경계</h2></div>
+  <div class="box a" style="--d:.1">
+    <svg class="ar" viewBox="0 0 1152 470"><defs><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#254fad"/></marker></defs>
+      <line x1="440" y1="205" x2="712" y2="205" stroke="#254fad" stroke-width="4" marker-end="url(#m1)"/>
+      <line x1="712" y1="265" x2="440" y2="265" stroke="#254fad" stroke-width="4" marker-end="url(#m1)"/></svg>
+    <div style="position:absolute;left:250px;top:160px"><span class="ic lg hu"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.6" r="4" fill="#fff"/><path d="M4.2 21c0-4.5 3.5-7.6 7.8-7.6s7.8 3.1 7.8 7.6z" fill="#fff"/><path d="M11.1 13.7h1.8l-.3 4.6-.6.9-.6-.9z" fill="currentColor"/></svg></span></div>
+    <div style="position:absolute;left:752px;top:160px"><span class="ic lg ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span></div>
+    <p class="lab" style="left:476px;top:158px;width:200px">묻고 시킵니다</p>
+    <p class="lab" style="left:476px;top:284px;width:200px">답합니다</p>
+    <p class="cap" style="left:225px;top:325px;width:200px">사람</p>
+    <p class="cap" style="left:727px;top:325px;width:200px">AI 어시스턴트</p>
+  </div>
+  <aside class="notes"><h4>어시스턴트와 에이전트의 경계 · 1단계 자세히</h4><ul><li>1단계: 사람이 묻고 AI가 답한다. 일의 주인은 사람이고, AI는 반복적인 일을 거든다.</li></ul></aside>
+</section>
+
+<section class="slide m-e s-ag" data-mod="AI와 미래 직업 트렌드">
+  <style>
+    .s-ag .ct{gap:20px}
+    .s-ag .tile{justify-content:flex-start;padding:24px 26px;gap:6px}
+    .s-ag .tile.on{border-width:2px}
+    .s-ag .tile h3{font-size:23px}
+    .s-ag .pic{margin:14px 0 12px;height:150px;border-radius:12px;background:var(--canvas-2,#f4f5f7);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+    .s-ag .tile.on .pic{background:#fff}
+    .s-ag .row{display:flex;align-items:center;gap:12px}
+    .s-ag .plus{font-size:26px;font-weight:700;color:var(--muted)}
+    .s-ag .tile p.d{font-size:17.5px;line-height:1.55;color:var(--body)}
+    .s-ag .tile.dim .k,.s-ag .tile.dim h3,.s-ag .tile.dim p.d,.s-ag .tile.dim .plus{color:#c3c7ce}
+    .s-ag .tile.dim .ic{background:#dfe2e6;color:#dfe2e6}
+  </style>
+  <div class="hd"><div class="chip"><span class="L">0</span>AI와 미래 직업 트렌드<span class="kind">2단계</span></div>
+    <h2 class="t">어시스턴트와 에이전트의 경계</h2></div>
+  <div class="ct c3">
+    <div class="tile dim a" style="--d:0.10"><p class="k">1단계</p><h3>사람 – AI 어시스턴트 협업</h3><div class="pic"><div class="row"><span class="ic hu"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.6" r="4" fill="#fff"/><path d="M4.2 21c0-4.5 3.5-7.6 7.8-7.6s7.8 3.1 7.8 7.6z" fill="#fff"/><path d="M11.1 13.7h1.8l-.3 4.6-.6.9-.6-.9z" fill="currentColor"/></svg></span><span class="plus">+</span><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span></div></div><p class="d">AI가 반복적인 업무를 보조해 사람의 효율을 높입니다.</p></div>
+    <div class="tile on a" style="--d:0.35"><p class="k">2단계</p><h3>사람 – AI 에이전트 협업</h3><div class="pic"><div class="row"><span class="ic hu"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.6" r="4" fill="#fff"/><path d="M4.2 21c0-4.5 3.5-7.6 7.8-7.6s7.8 3.1 7.8 7.6z" fill="#fff"/><path d="M11.1 13.7h1.8l-.3 4.6-.6.9-.6-.9z" fill="currentColor"/></svg></span></div><div class="row"><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span></div></div><p class="d">에이전트가 팀의 디지털 동료로 합류해, 사람의 지시에 따라 전략 수립 같은 구체적인 업무를 합니다.</p></div>
+    <div class="tile dim a" style="--d:0.60"><p class="k">3단계</p><h3>사람 주도, AI 에이전트 운영</h3><div class="pic"><div class="row"><span class="ic hu"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.6" r="4" fill="#fff"/><path d="M4.2 21c0-4.5 3.5-7.6 7.8-7.6s7.8 3.1 7.8 7.6z" fill="#fff"/><path d="M11.1 13.7h1.8l-.3 4.6-.6.9-.6-.9z" fill="currentColor"/></svg></span><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span></div><div class="row"><span class="ic hu"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.6" r="4" fill="#fff"/><path d="M4.2 21c0-4.5 3.5-7.6 7.8-7.6s7.8 3.1 7.8 7.6z" fill="#fff"/><path d="M11.1 13.7h1.8l-.3 4.6-.6.9-.6-.9z" fill="currentColor"/></svg></span><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span></div></div><p class="d">사람이 방향을 정하면 에이전트가 전체 업무 흐름을 이끌고, 필요할 때 사람이 개입합니다.</p></div>
+  </div>
+  <aside class="notes"><h4>어시스턴트와 에이전트의 경계 · 2단계</h4><ul><li>사람 – AI 에이전트 협업: 에이전트가 팀의 디지털 동료로 합류해, 사람의 지시에 따라 전략 수립 같은 구체적인 업무를 합니다.</li></ul></aside>
+</section>
+
+<section class="slide m-e s-agd" data-mod="AI와 미래 직업 트렌드">
+  <div class="hd"><div class="chip"><span class="L">0</span>AI와 미래 직업 트렌드<span class="kind">2단계 · 자세히</span></div>
+    <h2 class="t">어시스턴트와 에이전트의 경계</h2></div>
+  <div class="box a" style="--d:.1">
+    <svg class="ar" viewBox="0 0 1152 470"><defs><marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#254fad"/></marker></defs>
+      <line x1="540" y1="160" x2="300" y2="236" stroke="#254fad" stroke-width="4" marker-end="url(#m2)"/>
+      <line x1="576" y1="166" x2="576" y2="236" stroke="#254fad" stroke-width="4" marker-end="url(#m2)"/>
+      <line x1="612" y1="160" x2="852" y2="236" stroke="#254fad" stroke-width="4" marker-end="url(#m2)"/></svg>
+    <div style="position:absolute;left:524px;top:46px"><span class="ic md hu"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.6" r="4" fill="#fff"/><path d="M4.2 21c0-4.5 3.5-7.6 7.8-7.6s7.8 3.1 7.8 7.6z" fill="#fff"/><path d="M11.1 13.7h1.8l-.3 4.6-.6.9-.6-.9z" fill="currentColor"/></svg></span></div>
+    <div style="position:absolute;left:224px;top:250px"><span class="ic md ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span></div>
+    <div style="position:absolute;left:524px;top:250px"><span class="ic md ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span></div>
+    <div style="position:absolute;left:824px;top:250px"><span class="ic md ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span></div>
+    <p class="lab" style="left:176px;top:370px;width:200px">자료조사</p>
+    <p class="lab" style="left:476px;top:370px;width:200px">기획</p>
+    <p class="lab" style="left:776px;top:370px;width:200px">문서화</p>
+  </div>
+  <aside class="notes"><h4>어시스턴트와 에이전트의 경계 · 2단계 자세히</h4><ul><li>2단계: 에이전트는 시키면 여러 단계를 스스로 한다. 사람은 일을 나눠 맡긴다.</li></ul></aside>
+</section>
+
+<section class="slide m-e s-ag" data-mod="AI와 미래 직업 트렌드">
+  <style>
+    .s-ag .ct{gap:20px}
+    .s-ag .tile{justify-content:flex-start;padding:24px 26px;gap:6px}
+    .s-ag .tile.on{border-width:2px}
+    .s-ag .tile h3{font-size:23px}
+    .s-ag .pic{margin:14px 0 12px;height:150px;border-radius:12px;background:var(--canvas-2,#f4f5f7);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+    .s-ag .tile.on .pic{background:#fff}
+    .s-ag .row{display:flex;align-items:center;gap:12px}
+    .s-ag .plus{font-size:26px;font-weight:700;color:var(--muted)}
+    .s-ag .tile p.d{font-size:17.5px;line-height:1.55;color:var(--body)}
+    .s-ag .tile.dim .k,.s-ag .tile.dim h3,.s-ag .tile.dim p.d,.s-ag .tile.dim .plus{color:#c3c7ce}
+    .s-ag .tile.dim .ic{background:#dfe2e6;color:#dfe2e6}
+  </style>
+  <div class="hd"><div class="chip"><span class="L">0</span>AI와 미래 직업 트렌드<span class="kind">3단계</span></div>
+    <h2 class="t">어시스턴트와 에이전트의 경계</h2></div>
+  <div class="ct c3">
+    <div class="tile dim a" style="--d:0.10"><p class="k">1단계</p><h3>사람 – AI 어시스턴트 협업</h3><div class="pic"><div class="row"><span class="ic hu"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.6" r="4" fill="#fff"/><path d="M4.2 21c0-4.5 3.5-7.6 7.8-7.6s7.8 3.1 7.8 7.6z" fill="#fff"/><path d="M11.1 13.7h1.8l-.3 4.6-.6.9-.6-.9z" fill="currentColor"/></svg></span><span class="plus">+</span><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span></div></div><p class="d">AI가 반복적인 업무를 보조해 사람의 효율을 높입니다.</p></div>
+    <div class="tile dim a" style="--d:0.35"><p class="k">2단계</p><h3>사람 – AI 에이전트 협업</h3><div class="pic"><div class="row"><span class="ic hu"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.6" r="4" fill="#fff"/><path d="M4.2 21c0-4.5 3.5-7.6 7.8-7.6s7.8 3.1 7.8 7.6z" fill="#fff"/><path d="M11.1 13.7h1.8l-.3 4.6-.6.9-.6-.9z" fill="currentColor"/></svg></span></div><div class="row"><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span></div></div><p class="d">에이전트가 팀의 디지털 동료로 합류해, 사람의 지시에 따라 전략 수립 같은 구체적인 업무를 합니다.</p></div>
+    <div class="tile on a" style="--d:0.60"><p class="k">3단계</p><h3>사람 주도, AI 에이전트 운영</h3><div class="pic"><div class="row"><span class="ic hu"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.6" r="4" fill="#fff"/><path d="M4.2 21c0-4.5 3.5-7.6 7.8-7.6s7.8 3.1 7.8 7.6z" fill="#fff"/><path d="M11.1 13.7h1.8l-.3 4.6-.6.9-.6-.9z" fill="currentColor"/></svg></span><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span></div><div class="row"><span class="ic hu"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.6" r="4" fill="#fff"/><path d="M4.2 21c0-4.5 3.5-7.6 7.8-7.6s7.8 3.1 7.8 7.6z" fill="#fff"/><path d="M11.1 13.7h1.8l-.3 4.6-.6.9-.6-.9z" fill="currentColor"/></svg></span><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span><span class="ic ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span></div></div><p class="d">사람이 방향을 정하면 에이전트가 전체 업무 흐름을 이끌고, 필요할 때 사람이 개입합니다.</p></div>
+  </div>
+  <aside class="notes"><h4>어시스턴트와 에이전트의 경계 · 3단계</h4><ul><li>사람 주도, AI 에이전트 운영: 사람이 방향을 정하면 에이전트가 전체 업무 흐름을 이끌고, 필요할 때 사람이 개입합니다.</li></ul></aside>
+</section>
+
+<section class="slide m-e s-agd" data-mod="AI와 미래 직업 트렌드">
+  <div class="hd"><div class="chip"><span class="L">0</span>AI와 미래 직업 트렌드<span class="kind">3단계 · 자세히</span></div>
+    <h2 class="t">어시스턴트와 에이전트의 경계</h2></div>
+  <div class="box a" style="--d:.1">
+    <svg class="ar" viewBox="0 0 1152 470"><defs><marker id="m3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#254fad"/></marker></defs>
+      <line x1="200" y1="210" x2="370" y2="210" stroke="#254fad" stroke-width="4" marker-end="url(#m3)"/>
+      <line x1="370" y1="262" x2="200" y2="262" stroke="#254fad" stroke-width="4" marker-end="url(#m3)"/></svg>
+    <div style="position:absolute;left:40px;top:175px"><span class="ic hu" style="width:120px;height:120px"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.6" r="4" fill="#fff"/><path d="M4.2 21c0-4.5 3.5-7.6 7.8-7.6s7.8 3.1 7.8 7.6z" fill="#fff"/><path d="M11.1 13.7h1.8l-.3 4.6-.6.9-.6-.9z" fill="currentColor"/></svg></span></div>
+    <p class="lab" style="left:185px;top:160px;width:200px">업무 지시</p>
+    <p class="lab" style="left:185px;top:282px;width:200px">결과물</p>
+    <p class="cap" style="left:0;top:308px;width:200px">사람</p>
+    <div style="position:absolute;left:410px;top:24px;right:24px;bottom:24px;border:2px solid var(--acc);border-radius:14px;background:#f4f5f7"></div>
+    <div style="position:absolute;left:470px;top:70px"><span class="ic md ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span></div><div style="position:absolute;left:680px;top:70px"><span class="ic md ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span></div><div style="position:absolute;left:890px;top:70px"><span class="ic md ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span></div><div style="position:absolute;left:575px;top:290px"><span class="ic md ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span></div><div style="position:absolute;left:785px;top:290px"><span class="ic md ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span></div><div style="position:absolute;left:995px;top:290px"><span class="ic md ro"><svg viewBox="0 0 24 24"><rect x="11.2" y="3.4" width="1.6" height="3.6" fill="#fff"/><rect x="5.2" y="7" width="13.6" height="11" rx="2.6" fill="#fff"/><rect x="2.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><rect x="19.6" y="10.4" width="1.8" height="4.2" rx=".9" fill="#fff"/><circle cx="9.4" cy="11.4" r="1.3" fill="currentColor"/><circle cx="14.6" cy="11.4" r="1.3" fill="currentColor"/><rect x="8.6" y="14.3" width="6.8" height="1.2" fill="currentColor"/></svg></span></div>
+    <p class="cap" style="left:410px;right:24px;top:200px">에이전트들이 일의 흐름을 이끕니다</p>
+  </div>
+  <aside class="notes"><h4>어시스턴트와 에이전트의 경계 · 3단계 자세히</h4><ul><li>3단계: 사람은 방향을 정하고 결과를 확인한다. 실제 일의 흐름은 에이전트들이 이끈다.</li><li>다리: "그러면 사람에게는 어떤 일이 남을까요?" → 다음 장 "직접 하는 사람에서, 맡기고 확인하는 사람으로".</li></ul></aside>
+</section>
+
+<section class="slide m-e" data-mod="AI와 미래 직업 트렌드">
+  <div class="hd"><div class="chip"><span class="L">0</span>AI와 미래 직업 트렌드</div>
+    <h2 class="t">직접 하는 사람에서, 맡기고 확인하는 사람으로</h2></div>
+  <div class="ct" style="grid-template-columns:1fr 56px 1fr;gap:0">
+    <div class="tile a" style="--d:.1"><p class="k">채팅</p><h3>묻고 답합니다</h3><p>내가 물으면 AI가 한 번 답합니다. 다음 일은 다시 내가 시킵니다.</p>
+      <div class="win" style="margin-top:auto"><div class="in"><div class="msg u">회의록 요약해 줘</div><div class="msg ai">요약입니다. …</div></div></div></div>
+    <div class="a" style="--d:.4;display:grid;place-items:center;font-size:34px;font-weight:800;color:var(--acc)">→</div>
+    <div class="tile on a" style="--d:.6"><p class="k">에이전트</p><h3>일을 맡기면 여러 단계를 스스로 합니다</h3><p>자료를 찾고, 정리하고, 문서를 만들고, 결과를 알려 줍니다.</p>
+      <ol class="steps" style="margin-top:auto"><li><span class="no">1</span>자료 찾기</li><li><span class="no">2</span>정리하고 문서 만들기</li><li><span class="no">3</span>결과 보고 → <b>사람이 확인</b></li></ol></div>
+  </div>
+  <aside class="notes"><h4>트렌드 ② 에이전트와 일하는 직원</h4><ul><li>에이전트가 무엇인지 먼저 보여야 왜 사람이 덜 필요해지는지 이해된다.</li><li>넘기며 묻는다: "한 사람이 하는 일이 커집니다. 그러면 뽑는 사람은 어떻게 될까요?"</li></ul></aside>
+</section>
+
+<section class="slide m-e" data-mod="AI와 미래 직업 트렌드">
+  <div class="hd"><div class="chip"><span class="L">0</span>AI와 미래 직업 트렌드</div>
+    <h2 class="t">신입이 하던 일부터 줄어듭니다</h2></div>
+  <div class="ct c3">
+    <div class="tile a" style="--d:.1"><p class="k">최근 4년, 줄어든 청년 일자리</p><p class="n">28.5<small>만 개</small></p><p>한국의 청년 일자리가 이만큼 줄었습니다.</p></div>
+    <div class="tile on a" style="--d:.35"><p class="k">그 가운데 AI에 많이 노출된 업종</p><p class="n">94<small>%</small></p><p>26.8만 개가 AI가 할 수 있는 일이 많은 업종이었습니다.</p></div>
+    <div class="tile a" style="--d:.6"><p class="k">같은 기간, 50대 일자리</p><p class="n">+23<small>만 개</small></p><p>경험 있는 사람의 자리는 오히려 늘었습니다.</p></div>
+  </div>
+  <p class="src a" style="--d:1.1">출처: 한국은행 보고서(2026년 8월), 세계경제포럼 미래 일자리 보고서 2025. 한국은행은 청년 고용 감소가 AI만의 탓은 아니라고 밝혔습니다. [수치는 원문 확인 전]</p>
+  <aside class="notes"><h4>트렌드 ② 줄어드는 신입 자리</h4><ul><li>미국: AI에 많이 노출된 직종의 22~25세 고용이 상대적으로 13% 줄었고, 갱신에서 19%로 벌어졌다(스탠퍼드).</li><li>겁주는 것으로 끝내지 않는다. 바로 "그럼 어떤 사람이 뽑히는가"로 넘어간다.</li><li>덧붙여 말한다: 없어지기만 하는 것은 아니다. 2030년까지 1억 7,000만 개가 생기고 9,200만 개가 사라진다는 전망(세계경제포럼). 사라진다기보다 바뀐다.</li></ul></aside>
+</section>
+
+<section class="slide m-e" data-mod="AI와 미래 직업 트렌드">
+  <div class="hd"><div class="chip"><span class="L">0</span>AI와 미래 직업 트렌드</div>
+    <h2 class="t">"클로드가 그러던데요?"</h2></div>
+  <div class="ct c2">
+    <div class="win a" style="--d:.1"><div class="bar"><i></i><i></i><i></i><span>어느 회사의 오후</span></div>
+      <div class="in" style="justify-content:center;gap:18px">
+        <div class="msg ai a" style="--d:.5;font-size:24px">이 부분은 왜 이렇게 했어요?</div>
+        <div class="msg u a" style="--d:1.2;font-size:24px">AI가 그렇게 하라던데요.</div>
+        <div class="msg ai a" style="--d:1.9;font-size:24px">…그래서 본인 생각은요?</div>
+      </div></div>
+    <div class="col">
+      <div class="card a" style="--d:.8"><h3>판단의 근거를 AI에게 넘겼습니다</h3><p class="body">왜 그렇게 했는지 설명하지 못하면, 그 일을 한 사람은 내가 아닙니다.</p></div>
+      <div class="card acc a" style="--d:1.5"><h3>우리 이야기로 바꾸면</h3><p class="body">"숙제를 왜 이렇게 썼어?"라는 질문에 <span class="key">"챗GPT가 그러던데요"</span>라고 답해 본 적 있나요?</p></div>
+    </div>
+  </div>
+  <aside class="notes"><h4>트렌드 ③ 일하는 사람이 어떻게 바뀌고 있나</h4><ul><li>손을 들어 보게 한다. 웃고 넘어가도 된다.</li><li>이 장면의 반대가 오늘 수업이다: 정확히 요청하고, 확인하고, 내가 정한다.</li></ul></aside>
+</section>
+
+<section class="slide m-e" data-mod="AI와 미래 직업 트렌드">
+  <div class="hd"><div class="chip"><span class="L">0</span>AI와 미래 직업 트렌드</div>
+    <h2 class="t">경험은 귀찮습니다. 그런데 그 경험이 있어야 확인할 수 있습니다</h2></div>
+  <div class="ct">
+    <div class="fl xl">
+      <div class="st a" style="--d:.1"><p class="k">하나</p><h3>AI는 우리 현장을 모릅니다</h3><p>일반 지식은 많지만 실제 일의 세부에서 틀립니다.</p></div>
+      <div class="ar a" style="--d:.3">→</div>
+      <div class="st a" style="--d:.4"><p class="k">둘</p><h3>경험은 쌓기 귀찮습니다</h3><p>시간이 걸리고 비효율적입니다.</p></div>
+      <div class="ar a" style="--d:.6">→</div>
+      <div class="st a" style="--d:.7"><p class="k">셋</p><h3>그래서 건너뛰고 싶어집니다</h3><p>AI에게 맡기면 당장은 빠릅니다.</p></div>
+      <div class="ar a" style="--d:.9">→</div>
+      <div class="st on a" style="--d:1"><p class="k">넷 · 아이러니</p><h3>AI의 답이 맞는지 보려면 그 경험이 필요합니다</h3><p>건너뛰면 확인할 힘이 생기지 않습니다.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><h4>트렌드 ③ 경험이라는 아이러니</h4><ul><li>신입 자리가 줄면 경험을 쌓을 기회도 줄어든다는 점을 앞 장과 잇는다.</li><li>말로 잇는다: 50대 일자리가 늘어난 까닭은 경험 있는 사람이 AI를 쓰면 더 강해지기 때문이다.</li></ul></aside>
+</section>
+
+<section class="slide m-e" data-mod="AI와 미래 직업 트렌드">
+  <div class="hd"><div class="chip"><span class="L">0</span>AI와 미래 직업 트렌드</div>
+    <h2 class="t">AI가 대신해 주지 않는 것이 내 경쟁력이 됩니다</h2></div>
+  <div class="ct c3">
+    <div class="tile a" style="--d:.1"><p class="k">하나</p><h3>무엇을 하고 싶은지<br>정하는 일</h3><p>AI는 시킨 일을 합니다. 무엇을 시킬지는 내가 정합니다.</p></div>
+    <div class="tile a" style="--d:.35"><p class="k">둘</p><h3>귀찮은 경험을<br>직접 쌓는 일</h3><p>해 본 사람만 AI의 답이 맞는지 압니다.</p></div>
+    <div class="tile a" style="--d:.6"><p class="k">셋</p><h3>결과를 확인하고<br>책임지는 일</h3><p>"AI가 그러던데요"는 답이 되지 못합니다.</p></div>
+  </div>
+  <p class="bn a" style="--d:.9">좋아해야 귀찮은 경험을 견디고, 기본 지식을 깊이 팝니다. <b>그래서 좋아하는 일을 찾아야 합니다.</b></p>
+  <aside class="notes"><h4>트렌드 ④ 그래서, 좋아하는 일</h4><ul><li>하기 싫은 일은 AI가 대신해 주므로, 사람에게 남는 일은 하고 싶어서 깊이 하는 일이다.</li><li>다리: 1교시는 정확히 요청하는 법, 2교시는 내 강점과 진로, 3교시는 내 포트폴리오. 말로 한 문장씩 잇는다.</li></ul></aside>
+</section>
+
+<!-- ===================== 1교시 · 정확한 프롬프트 ===================== -->
+
+<section class="slide div m-a" data-mod="1 · 정확한 프롬프트">
+  <div class="lp">
+    <p class="k">1교시</p>
+    <h2>정확한<br>프롬프트</h2>
+    <p>같은 글 하나를 네 번 요청해 보며, 요청이 바뀌면 결과가 어떻게 달라지는지 봅니다</p>
+    <span class="mode">따라 하기</span>
+    <span class="big">1</span>
+  </div>
+  <div class="rp" style="justify-content:center">
+    <p class="lab a" style="--d:.1">구조적으로 고쳐 쓴 내 프롬프트</p>
+    <div class="pr a" style="--d:.3;font-size:18px;line-height:1.75;margin-top:8px"><span class="id">오늘 쓰는 프롬프트의 모양</span><span class="hl">(첫 줄) 무엇을 하려는지 목적 한 줄</span>
+<span class="ph">1.</span> 조건 하나
+<span class="ph">2.</span> 조건 하나
+<span class="ph">3.</span> 결과 형식 (표, 3가지, 한 줄 등)
+<span class="ph">4.</span> 지어내지 말 것 같은 제한</div>
+    <p class="body a" style="--d:.7">"AI가 그러던데요"의 반대는 <span class="key">정확히 요청하고, 확인하고, 내가 정하는 것</span>입니다.</p>
+  </div>
+  <aside class="notes"><h4>1교시 여는 말</h4><ul><li>강사는 '방송부 모집 글'로 시연하고, 학생은 자기 글 주제로 따라 한다.</li></ul></aside>
+</section>
+
+<section class="slide m-a s-rule" data-mod="1 · 정확한 프롬프트">
+  <style>
+    .s-rule .r3{display:flex;flex-direction:column;gap:12px;height:100%}
+    .s-rule .r3 li{display:flex;gap:16px;align-items:center;padding:16px 20px;border-radius:12px;background:var(--soft);flex:1;font-size:23px;font-weight:650;color:var(--ink);line-height:1.4}
+    .s-rule .r3 b{flex:0 0 38px;height:38px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:18px}
+    .s-rule .r3 small{display:block;font-size:17.5px;font-weight:500;color:var(--muted);margin-top:2px}
+  </style>
+  <div class="hd"><div class="chip"><span class="L">1</span>정확한 프롬프트</div>
+    <h2 class="t">오늘의 약속 세 가지</h2></div>
+  <div class="ct c73">
+    <ol class="r3">
+      <li class="a" style="--d:.1"><b>1</b><span>수업 목표와 관계된 요청만 합니다</span></li>
+      <li class="a" style="--d:.3"><b>2</b><span>ChatGPT에 바로 치지 않고, 실습 페이지에 먼저 씁니다<small>쓰고 → 복사해서 붙여 넣습니다</small></span></li>
+      <li class="a" style="--d:.5"><b>3</b><span>전화번호, 주소, 얼굴 사진은 넣지 않습니다</span></li>
+    </ol>
+    <div class="col a" style="--d:.8">
+      <div class="card acc"><h3>화면에는 창 두 개만</h3><ul class="bl"><li>실습 페이지: 쓰고 정리하는 곳</li><li>ChatGPT: 로그인하고 채팅만</li></ul></div>
+      <div class="card"><h3>쓰지 않는 것</h3><p class="body">파일과 이미지 첨부, 이미지 생성, 캔버스. 내 자료는 <span class="key">글로 붙여 넣습니다.</span></p></div>
+    </div>
+  </div>
+  <aside class="notes"><h4>수업 약속</h4><ul><li>실습 페이지에 쓴 내용은 자동 저장된다. 차시 끝마다 '내 기록 내려받기'를 누른다.</li><li>첨부를 쓰지 않는 까닭: 무료 계정에서 파일이나 이미지가 든 대화는 훨씬 빨리 잠긴다.</li><li>실습 페이지 주소를 이때 처음 연다.</li></ul></aside>
+</section>
+
+<section class="slide m-a" data-mod="1 · 정확한 프롬프트">
+  <div class="hd"><div class="chip"><span class="L">1</span>정확한 프롬프트<span class="kind">① 간단한 요청</span></div>
+    <h2 class="t">간단한 요청은 AI에게 모호한 요청입니다</h2></div>
+  <div class="ct c2">
+    <div class="col">
+      <div class="pr a" style="--d:.1;font-size:34px;font-weight:700;padding:44px 28px 36px"><span class="id">① 간단한 요청</span>방송부 홍보 글 써 줘</div>
+      <div class="card a" style="--d:.9"><h3>그래서 AI는</h3><p class="body">모르는 부분을 <span class="key">짐작으로 채웁니다.</span> 누구에게나 맞는 뻔한 글이 나옵니다.</p></div>
+      <p class="bn a" style="--d:1.2;margin-top:auto">AI는 내 머릿속을 볼 수 없습니다.</p>
+    </div>
+    <div class="col">
+      <p class="a" style="--d:.3;font-size:20px;font-weight:700;color:var(--acc)">AI가 모르는 것</p>
+      <div class="tile cp a" style="--d:.4"><h3>어느 학교 방송부인가</h3></div>
+      <div class="tile cp a" style="--d:.5"><h3>누가 읽는가</h3></div>
+      <div class="tile cp a" style="--d:.6"><h3>어디에 쓸 글인가</h3></div>
+      <div class="tile cp a" style="--d:.7"><h3>얼마나 길어야 하는가</h3></div>
+    </div>
+  </div>
+  <aside class="notes"><h4>1교시 ① 간단한 요청</h4><ul><li>실제로 넣어 결과를 보여 주고 묻는다: "AI가 모르는 것이 무엇일까요?"</li><li>학생은 이때 로그인하고 자기 주제를 한 줄로 넣어 본다. 로그인이 안 되는 학생은 이 시간에 해결한다.</li></ul></aside>
+</section>
+
+<section class="slide m-a" data-mod="1 · 정확한 프롬프트">
+  <div class="hd"><div class="chip"><span class="L">1</span>정확한 프롬프트<span class="kind">② 구체적으로</span></div>
+    <h2 class="t">조건을 준 만큼 내 글이 됩니다</h2></div>
+  <div class="ct c73 fill">
+    <div class="a" style="--d:.1">
+      <table class="tb" style="font-size:20px">
+        <tr><th style="width:34%">조건의 종류</th><th>방송부 예시</th></tr>
+        <tr><td><b>누가 읽는가</b></td><td>1학년 신입생</td></tr>
+        <tr><td><b>어디에 쓰는가</b></td><td>복도 게시판</td></tr>
+        <tr><td><b>꼭 넣을 내용</b></td><td>점심 방송과 축제 영상을 만든다, 경험이 없어도 된다, 모집 기간, 신청 방법</td></tr>
+        <tr><td><b>분량</b></td><td>300자 안팎</td></tr>
+        <tr><td><b>말투</b></td><td>친근하게, 이모티콘 없이</td></tr>
+        <tr><td><b>형식</b></td><td>제목 한 줄 + 본문</td></tr>
+      </table>
+    </div>
+    <div class="col">
+      <div class="card acc a" style="--d:.5"><h3>실습 페이지에서</h3><ol class="steps"><li><span class="no">1</span>조건을 낱말로 메모합니다</li><li><span class="no">2</span>이어서 줄글로 씁니다</li><li><span class="no">3</span>입력하고 ①과 견주어 봅니다</li></ol></div>
+    </div>
+  </div>
+  <aside class="notes"><h4>1교시 ② 구체적으로 요청해 보기</h4><ul><li>이 단계에서는 일부러 줄글로 쓴다. ①②는 비교하려고 해 보는 단계다.</li><li>막힐 때: 조건의 종류 표를 위에서부터 하나씩 채운다.</li><li>'역할'은 쓰지 않는다: "너는 전문 작가야" 대신, 결과를 직접 정하는 조건만 붙인다.</li></ul></aside>
+</section>
+
+<section class="slide m-a s-long" data-mod="1 · 정확한 프롬프트">
+  <style>.s-long .pr{font-size:18.5px;line-height:1.8;background:#3d4450;color:#d6d9df;align-self:center;padding:46px 20px 44px}.s-long .tile.cp{padding:26px 22px}</style>
+  <div class="hd"><div class="chip"><span class="L">1</span>정확한 프롬프트<span class="kind">③ 장황해진다</span></div>
+    <h2 class="t">구체적인 것만으로는 부족합니다</h2></div>
+  <div class="ct c73">
+    <div class="pr a" style="--d:.1"><span class="id" style="background:#5a6170">② 구체적으로 · 줄글</span>우리 학교 방송부에서 신입 부원을 모집하는 홍보 글을 써 줘 1학년 신입생들이 읽을 건데 복도 게시판에 붙일 거라서 너무 길면 안 되고 300자 정도면 좋겠고 방송부는 점심 방송이랑 학교 축제 영상을 만드는데 경험이 없어도 된다는 걸 꼭 넣어 주고 모집 기간은 3월 10일부터 14일까지고 말투는 친근하게 해 주는데 이모티콘은 쓰지 말고 제목도 한 줄 붙여 주고 마지막에 신청은 방송실로 오면 된다고 써 줘</div>
+    <div class="col">
+      <div class="tile cp a" style="--d:.8"><h3>내가 읽기 어렵습니다</h3><p>빠진 조건이 있는지 알 수 없습니다.</p></div>
+      <div class="tile cp a" style="--d:1"><h3>고치기 어렵습니다</h3><p>분량만 바꾸려 해도 찾아야 합니다.</p></div>
+      <div class="tile cp a" style="--d:1.2"><h3>AI도 놓칩니다</h3><p>문장 속에 섞인 조건은 빠지기 쉽습니다.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><h4>1교시 ③ 장황해진다</h4><ul><li>"정리되어 있어야 한다"로 다음 장으로 넘어간다.</li><li>세기 어렵다는 것을 학생이 직접 느끼는 것이 목적이다.</li><li>먼저 묻는다: "여기 조건이 몇 개일까요?" 내 줄글에서 세어 실습 페이지에 숫자로 적게 한다.</li></ul></aside>
+</section>
+
+<section class="slide m-a s-struct" data-mod="1 · 정확한 프롬프트">
+  <style>
+    .s-struct .ct{grid-template-columns:1fr 64px 1fr;gap:0;align-items:center}
+    .s-struct .arrow{display:grid;place-items:center;font-size:34px;font-weight:800;color:var(--acc)}
+    .s-struct .col{gap:14px}
+    .s-struct .pr{padding:44px 20px}
+    .s-struct .pr{font-size:19px;line-height:1.7}
+    .s-struct .pr.dim{background:#3d4450;color:#d6d9df;font-size:18px;line-height:1.75}
+    .s-struct .q{font-size:17px;font-weight:650;color:var(--ink)}
+    .s-struct .q b{color:var(--acc)}
+  </style>
+  <div class="hd">
+    <div class="chip"><span class="L">1</span>정확한 프롬프트<span class="kind">가장 중요</span></div>
+    <h2 class="t">내용은 같습니다. 달라진 것은 모양뿐입니다</h2>
+  </div>
+  <div class="ct">
+    <div class="col a" style="--d:.1">
+      <div class="pr dim"><span class="id" style="background:#5a6170">구체적으로 · 줄글</span>우리 학교 방송부에서 신입 부원을 모집하는 홍보 글을 써 줘 1학년 신입생들이 읽을 건데 복도 게시판에 붙일 거라서 너무 길면 안 되고 300자 정도면 좋겠고 방송부는 점심 방송이랑 학교 축제 영상을 만드는데 경험이 없어도 된다는 걸 꼭 넣어 주고 모집 기간은 3월 10일부터 14일까지고 말투는 친근하게 해 주는데 이모티콘은 쓰지 말고 제목도 한 줄 붙여 주고 마지막에 신청은 방송실로 오면 된다고 써 줘</div>
+    </div>
+    <div class="arrow a" style="--d:.5">→</div>
+    <div class="col a" style="--d:.7">
+      <div class="pr"><span class="id">구체적으로, 또 구조적으로</span><button type="button" class="cp">복사</button><span class="hl">우리 학교 방송부 신입 부원 모집 홍보 글을 쓰고 싶어.</span>
+<span class="ph">1.</span> 읽는 사람: 1학년 신입생
+<span class="ph">2.</span> 쓸 곳과 분량: 복도 게시판, 300자 안팎
+<span class="ph">3.</span> 꼭 넣을 내용: 점심 방송과 축제 영상을 만든다, 경험이 없어도 된다, 모집 기간은 3월 10~14일, 신청은 방송실로 온다
+<span class="ph">4.</span> 말투: 친근하게, 이모티콘 없이
+<span class="ph">5.</span> 형식: 제목 한 줄 + 본문</div>
+    </div>
+  </div>
+  <aside class="notes"><h4>1교시 ④ 구체적으로, 또 구조적으로</h4><ul><li>바꾸는 방법 세 가지: 첫 줄에 목적, 조건마다 번호, 번호 하나에 내용 하나.</li><li>"앞으로 오늘 쓰는 프롬프트는 전부 이 모양입니다."</li><li>왼쪽: "조건이 몇 개일까요? 바로 세기 어렵습니다." 오른쪽: "조건은 5개. 말투만 바꾸려면 4번만 고치면 됩니다."</li></ul></aside>
+</section>
+
+<section class="slide m-a s-do1" data-mod="1 · 정확한 프롬프트">
+  <style>
+    .s-do1 .tp{display:flex;flex-direction:column;gap:12px;flex:1}
+    .s-do1 .tp div{flex:1;display:flex;flex-direction:column;justify-content:center;padding:14px 22px;border-radius:10px;border:1px solid var(--hair);font-size:22px;font-weight:650;color:var(--ink)}
+    .s-do1 .tp small{display:block;margin-top:4px;font-size:17px;font-weight:500;color:var(--muted)}
+    .s-do1 .tp:has(.one){flex:none}.s-do1 .tp .one{flex:none;font-size:30px;font-weight:750;line-height:1.35;padding:28px 30px}.s-do1 .tp .one small{margin-top:14px;font-size:19px}
+  </style>
+  <div class="hd"><div class="chip"><span class="L">1</span>정확한 프롬프트<span class="kind">실습</span></div>
+    <h2 class="t">오늘의 주제로 고쳐 써 봅니다</h2></div>
+  <div class="ct c2">
+    <div class="col a" style="--d:.1">
+      <p style="font-size:17px;font-weight:700;color:var(--acc)">오늘의 주제</p>
+      <div class="tp">
+        <div class="one">부모님께 용돈을 올려 달라고 부탁하는 글<small>① 간단한 요청: "용돈 올려 달라는 글 써 줘"</small></div>
+      </div>
+      <p class="small">지금 받는 용돈, 올려 받고 싶은 까닭, 내가 지킬 약속을 떠올려 봅니다.</p>
+    </div>
+    <div class="col a" style="--d:.5">
+      <div class="card"><ul class="lv">
+        <li><span class="tag basic">기본</span>내 줄글을 '첫 줄 목적 + 번호 조건'으로 고쳐 쓰고 입력합니다. ②의 결과와 견주어 봅니다.</li>
+        <li><span class="tag chal">도전</span>번호 조건 하나만 바꿔(예: 말투를 '진지하게') 다시 넣고 무엇이 달라지는지 봅니다.</li>
+      </ul></div>
+      <div class="done"><b>완료 기준</b> · 실습 페이지에 '첫 줄 목적 + 번호 조건 3개 이상'의 프롬프트가 있습니다.</div>
+      <p class="small">끝나면 달라진 점 한 줄을 실습 페이지에 씁니다.</p>
+    </div>
+  </div>
+  <aside class="notes"><h4>1교시 실습</h4><ul><li>'실습 페이지에 먼저 쓰고 복사해서 입력'은 여기서부터 적용한다.</li><li>주제는 모두 같다(부모님께 용돈 인상을 부탁하는 글). ①②③④를 이 주제로 차례로 해 본다.</li><li>1교시 끝에 '내 기록 내려받기'를 누르게 한다.</li><li>고쳐 쓴 뒤 말로 짚어 줄 것: ① 첫 줄에 목적이 있는가 ② 조건이 번호로 나뉘고 번호 하나에 내용 하나인가 ③ 결과 형식을 정했는가 ④ 내 이야기가 구체적인가("용돈 올려 줘" ✕ → "교통비가 한 달 2만 원 늘었다" ○). 실습 페이지에는 체크 칸이 없다.</li><li>바꾸는 방법 세 가지: 첫 줄에 목적, 조건마다 번호, 번호 하나에 내용 하나.</li></ul></aside>
+</section>
+
+<section class="slide m-a s-sum1" data-mod="1 · 정확한 프롬프트">
+  <style>
+    .s-sum1 .st{padding:20px}
+    .s-sum1 .st .q{margin-top:auto;padding:14px 16px;border-radius:8px;background:#fff;border:1px solid var(--hair);font-size:18px;line-height:1.5;color:var(--ink)}
+  </style>
+  <div class="hd"><div class="chip"><span class="L">1</span>정확한 프롬프트<span class="kind">정리</span></div>
+    <h2 class="t">AI는 내가 정확히 말한 만큼 정확하게 답합니다</h2></div>
+  <div class="ct">
+    <div class="fl xl">
+      <div class="st a" style="--d:.1"><p class="k">① 간단히</p><h3>모호합니다</h3><p>AI가 짐작으로 채웁니다.</p><p class="q">방송부 홍보 글 써 줘</p></div>
+      <div class="ar a" style="--d:.3">→</div>
+      <div class="st a" style="--d:.4"><p class="k">② 구체적으로</p><h3>내 글이 됩니다</h3><p>그런데 길어지면 읽고 고치기 어렵습니다.</p><p class="q">…1학년 신입생들이 읽을 건데 복도 게시판에 붙일 거라서…</p></div>
+      <div class="ar a" style="--d:.6">→</div>
+      <div class="st on a" style="--d:.7"><p class="k">④ 구체적으로, 또 구조적으로</p><h3>한눈에 보이고, 고치기 쉽습니다</h3><p>첫 줄에 목적, 번호로 조건.</p><p class="q">…홍보 글을 쓰고 싶어.<br>1. 읽는 사람: …<br>2. 쓸 곳과 분량: …</p></div>
+    </div>
+  </div>
+  <aside class="notes"><h4>1교시 정리</h4><ul><li>세 요청과 세 결과를 나란히 놓고 한 문장으로 정리한다.</li><li>②와 ④의 결과 글은 비슷할 수 있다. 달라진 것은 "내가 확인하고 고치기 쉬워졌다"는 점이라고 말한다.</li><li>마치며: "오늘 쓰는 프롬프트는 전부 이 모양입니다. 다음 시간에는 AI가 나를 인터뷰합니다."</li></ul></aside>
+</section>
+
+<!-- ===================== 2교시 · 나의 강점 찾기 ===================== -->
+<section class="slide div m-c s-d2" data-mod="2 · 나의 강점 찾기">
+  <style>
+    .s-d2 .win{flex:1;min-height:0}
+    .s-d2 .msg.md{font-family:"D2Coding","Consolas","Pretendard",monospace;font-size:14px;line-height:1.5;white-space:pre-wrap}
+  </style>
+  <div class="lp">
+    <p class="k">2교시</p>
+    <h2>나의 강점<br>찾기</h2>
+    <p>교내·교외 활동과 일상의 행동을 나눠 꺼내 놓으면, AI가 둘을 이어 나를 인터뷰합니다</p>
+    <span class="mode">혼자 실습</span>
+    <span class="big">2</span>
+  </div>
+  <div class="rp">
+    <p class="lab a" style="--d:.1">내가 검증한 강점 3가지와 실제 사례</p>
+    <div class="win a" style="--d:.2">
+      <div class="bar"><i></i><i></i><i></i><span>ChatGPT · 새 채팅</span></div>
+      <div class="in">
+        <div class="msg u md a" style="--d:.5">(인터뷰 프롬프트)
+
+## 교내·교외 활동
+- [교내] 방송부: 체육대회 영상 편집
+## 일상의 행동
+- 끝까지 해내기</div>
+        <div class="msg ai a" style="--d:1.1">일상에서 '끝까지 해내기'를 골랐네요. 방송부에서 체육대회 영상을 만들 때도 끝까지 붙든 순간이 있었나요?</div>
+        <div class="msg u a" style="--d:1.7">응, 자막 고쳤어.</div>
+        <div class="msg ai a" style="--d:2.3">언제, 몇 번이나, 왜 고쳤는지 조금 더 알려 줄래요?</div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h4>2교시 여는 말</h4><ul><li>"AI가 아무 질문이나 하지 않습니다. 내가 적은 활동과 일상의 행동을 이어서 묻습니다."</li><li>짧게 답하면 꼬리 질문이 붙는 것을 보여 준다.</li></ul></aside>
+</section>
+
+<section class="slide m-c s-two" data-mod="2 · 나의 강점 찾기">
+  <style>
+    .s-two .pri{display:inline-block;padding:3px 10px;border-radius:999px;font-size:14px;font-weight:800;background:var(--acc);color:#fff;margin-bottom:10px}
+    .s-two .pri.sub{background:#fff;color:var(--acc);border:1.5px solid var(--acc)}
+    .s-two .eg{margin-top:12px;padding:12px 14px;border-radius:10px;background:#fff;font-size:18px;line-height:1.5;color:var(--ink)}
+    .s-two .eg b{color:var(--acc)}
+    .s-two .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+    .s-two .chips i{font-style:normal;padding:5px 11px;border-radius:8px;background:#fff;font-size:17.5px;color:var(--ink)}
+  </style>
+  <div class="hd"><div class="chip"><span class="L">2</span>나의 강점 찾기<span class="kind">AI 없이</span></div>
+    <h2 class="t">내 이야기를 두 목록으로 나눠 꺼냅니다</h2></div>
+  <div class="ct c2" style="grid-template-rows:1fr auto">
+    <div class="card acc a" style="--d:.1"><span class="pri">우선순위 1</span><h3>① 교내·교외 활동</h3>
+      <p class="body">동아리, 학급·학생회, 수행평가·프로젝트, 대회·행사, 봉사·체험. <span class="key">포트폴리오의 실제 사례</span>가 됩니다.</p>
+      <div class="eg"><b>방송부</b> · 1학기 체육대회 영상을 사흘 동안 편집해 반 단체방에 올렸다</div>
+      <p class="small" style="margin-top:10px;color:var(--ink)">활동 이름과 <b>내가 한 일 한 줄</b>을 함께 씁니다.</p></div>
+    <div class="card a" style="--d:.4"><span class="pri sub">우선순위 2</span><h3>② 일상의 행동</h3>
+      <p class="body">누가 시키지 않아도 하는 것, 친구가 부탁하는 것. <span class="key">강점을 찾는 재료로만</span> 씁니다.</p>
+      <div class="chips"><i>약속 지키기</i><i>먼저 사과하기</i><i>끝까지 해내기</i><i>방 정리</i><i>친구 고민 들어 주기</i><i>게임 전략 짜기</i></div>
+      <p class="small" style="margin-top:10px;color:var(--ink)">포트폴리오에는 <b>넣지 않습니다.</b></p></div>
+    <p class="bn a" style="--d:.8;grid-column:1/-1">'약속 지키기'는 좋은 태도지만, 포트폴리오의 <b>'내가 해 온 활동'</b>이 될 수는 없습니다.</p>
+  </div>
+  <div class="done a" style="--d:1;margin-top:14px"><b>완료 기준</b> · 교내·교외 활동 3개 이상(내가 한 일 한 줄씩), 일상의 행동 6개 이상</div>
+  <aside class="notes"><h4>2교시 두 목록</h4><ul><li>왜 나누나: 예전에는 활동을 한데 모았더니 포트폴리오 '내가 해 온 활동'에 '약속 지키기', '먼저 사과하기'가 들어갔다.</li><li>①은 실제 사례가 되므로 '내가 한 일'을 언제, 무엇을 했는지 한 줄로 쓰게 한다. 3개가 안 나오는 학생은 수행평가, 모둠 과제, 학교 행사도 활동이라고 알려 준다.</li><li>②는 강점을 찾는 재료다. 일상의 행동이 ①의 활동에서도 드러나면 그것이 강점이다.</li></ul></aside>
+</section>
+
+<section class="slide m-c s-cats" data-mod="2 · 나의 강점 찾기">
+  <style>
+    .s-cats .cg{display:flex;flex-wrap:wrap;gap:9px;align-content:flex-start}
+    .s-cats .cg span{padding:8px 15px;border-radius:999px;border:1px solid var(--hair);background:#fff;font-size:19.5px;font-weight:600;color:var(--ink)}
+    .s-cats .cg span.on{background:var(--acc);border-color:var(--acc);color:#fff}
+    .s-cats .ex{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+    .s-cats .ex i{font-style:normal;padding:5px 11px;border-radius:8px;background:#fff;font-size:18px;color:var(--ink)}
+  </style>
+  <div class="hd"><div class="chip"><span class="L">2</span>나의 강점 찾기<span class="kind">실습</span></div>
+    <h2 class="t">일상의 행동은 대단하지 않아도 됩니다</h2></div>
+  <div class="ct c2">
+    <div class="col a" style="--d:.1">
+      <p style="font-size:17px;font-weight:700;color:var(--acc)">② 일상의 행동 · 17갈래, 229개 가운데 눌러서 고릅니다</p>
+      <div class="cg"><span>수업·공부</span><span>글·말</span><span>그림·디자인</span><span>만들기·손작업</span><span>음악·무대</span><span>몸 쓰기·운동</span><span>사람과 함께</span><span>돌보기·돕기</span><span>이끌기·기획</span><span>디지털·기기</span><span>영상·콘텐츠</span><span class="on">게임·놀이</span><span class="on">집·생활</span><span>돈·계획·정리</span><span>자연·동물·과학</span><span class="on">혼자 파고들기</span><span class="on">마음·태도</span></div>
+    </div>
+    <div class="col a" style="--d:.5">
+      <div class="card acc"><h3>이런 것도 일상의 행동입니다</h3>
+        <div class="ex"><i>게임 전략 짜기</i><i>좋아하는 가수 정보 모으기</i><i>방 정리</i><i>가격 비교해서 사기</i><i>친구 고민 들어 주기</i><i>끝까지 해내기</i><i>모르는 것 물어보기</i></div>
+        <p class="small" style="margin-top:12px;color:var(--ink)">이런 행동이 교내·교외 활동에서도 드러나면, 그것이 강점입니다.</p></div>
+      <div class="card"><h3>실습 페이지에서</h3><ol class="steps"><li><span class="no">1</span>①의 교내·교외 활동을 먼저 씁니다 (예시를 누르면 빈 줄에 들어갑니다)</li><li><span class="no">2</span>②는 평소 하는 행동을 누르면 목록에 들어갑니다</li><li><span class="no">3</span>목록에 없는 행동은 직접 씁니다</li></ol></div>
+    </div>
+  </div>
+  <aside class="notes"><h4>2교시 일상의 행동 목록</h4><ul><li>"나는 한 게 없는데요"가 나오지 않게, 평소에 하는 일을 많이 넣었다. 동아리, 봉사, 대회 같은 교내·교외 활동은 이 목록에서 빼고 ①로 옮겼다.</li><li>막힐 때: 지난 주말에 한 일, 누가 시키지 않아도 하는 일, 친구가 나에게 부탁하는 일을 차례로 떠올린다.</li></ul></aside>
+</section>
+
+<section class="slide m-c s-quad" data-mod="2 · 나의 강점 찾기">
+  <style>
+    .s-quad .ct{grid-template-columns:1fr 56px 1fr;gap:0}
+    .s-quad .q4{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;height:100%}
+    .s-quad .qc{padding:14px 16px;border-radius:12px;background:var(--soft);border:1px solid var(--hair)}
+    .s-quad .qc.star{background:var(--soft-acc);border-color:var(--acc)}
+    .s-quad .qc h3{font-size:17.5px;font-weight:750;color:var(--ink);margin-bottom:8px}
+    .s-quad .qc.star h3{color:var(--acc)}
+    .s-quad .qc li{font-size:17.5px;line-height:1.6}
+    .s-quad .qc li::before{content:"· "}
+    .s-quad .arrow{display:grid;place-items:center;font-size:34px;font-weight:800;color:var(--acc)}
+    .s-quad .pr{height:100%;font-family:"D2Coding","Consolas","Pretendard",monospace;font-size:17px;line-height:1.5}
+    .s-quad .how{display:flex;gap:10px;margin-top:16px}
+    .s-quad .how div{flex:1;display:flex;gap:10px;align-items:center;padding:11px 14px;border-radius:10px;background:var(--soft);font-size:16px;font-weight:600;color:var(--ink)}
+    .s-quad .how b{flex:0 0 26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:13px}
+  </style>
+  <div class="hd">
+    <div class="chip"><span class="L">2</span>나의 강점 찾기<span class="kind">실습</span></div>
+    <h2 class="t">두 목록을 구조화하여 AI에게 건넵니다</h2>
+  </div>
+  <div class="ct">
+    <div class="q4 a" style="--d:.1;grid-template-columns:1fr;grid-template-rows:auto 1fr">
+      <div class="qc star"><h3>① 교내·교외 활동</h3><ul><li>[교내] 방송부: 체육대회 영상 편집</li><li>[교내] 과학 수행평가: 모둠 발표 자료 정리</li><li>[교외] 지역아동센터 봉사</li></ul></div>
+      <div class="qc"><h3>② 일상의 행동</h3><ul><li>끝까지 해내기</li><li>방 정리</li><li>친구에게 문제 설명해 주기</li></ul></div>
+    </div>
+    <div class="arrow a" style="--d:.5">→</div>
+    <div class="pr a" style="--d:.7"><span class="id">활동 정리 마크다운</span><span class="hl"># 김하늘의 활동 정리</span>
+
+<span class="ph">## 교내·교외 활동 (실제 사례)</span>
+- [교내] 방송부: 체육대회 영상 편집
+- [교내] 과학 수행평가: 모둠 발표 자료 정리
+- [교외] 지역아동센터 봉사
+
+<span class="ph">## 일상의 행동 (강점을 찾는 재료)</span>
+- 끝까지 해내기
+- 방 정리 …</div>
+  </div>
+  <div class="how a" style="--d:1">
+    <div><b>1</b>실습 페이지에서 두 목록이 자동으로 구조화됩니다</div>
+    <div><b>2</b>'연관성 인터뷰 시작하기'의 '복사'</div>
+    <div><b>3</b>ChatGPT에 붙여 넣기 (첨부하지 않기)</div>
+  </div>
+  <aside class="notes"><h4>2교시 활동 정리 공유</h4><ul><li>마크다운은 # 과 - 로 제목과 항목을 나타내는 글쓰기 방식. 1교시의 "구조적으로 쓰면 정확해진다"를 내 자료에도 쓴다.</li><li>두 목록이 ## 로 나뉘어 있어서 AI가 어느 것이 실제 사례이고 어느 것이 재료인지 구분한다.</li><li>파일이나 그림으로 첨부하지 않는다. 첨부한 대화는 훨씬 빨리 잠긴다.</li></ul></aside>
+</section>
+
+<section class="slide m-c" data-mod="2 · 나의 강점 찾기">
+  <div class="hd"><div class="chip"><span class="L">2</span>나의 강점 찾기<span class="kind">실습</span></div>
+    <h2 class="t">AI가 두 목록이 이어지는 점을 묻습니다</h2></div>
+  <div class="ct c73">
+    <div class="pr sm a" style="--d:.1"><span class="id">③ 연관성 인터뷰 프롬프트</span><span class="hl">나의 진로와 관련된 강점을 찾고 싶어. 아래 [내 활동 정리]를 바탕으로 나를 인터뷰해 줘.</span>
+<span class="ph">1.</span> 일상에서 자주 하는 행동이 어떤 교내·교외 활동에서도 드러났는지, 두 목록이 이어지는 점을 찾아 줘.
+<span class="ph">2.</span> 한 번에 질문 하나만 하고 내 답을 기다려 줘. 질문은 5개까지 해 줘.
+<span class="ph">3.</span> 내 답이 짧거나 모호하면 언제, 무엇을, 어떻게 했는지 한 번만 더 물어봐 줘.
+<span class="ph">4.</span> 끝나면 표로 정리해 줘: 교내·교외 활동 | 이어지는 일상의 행동 | 드러난 장면
+<span class="ph">5.</span> 강점 이름이나 진로는 아직 말하지 마.
+<span class="ph">6.</span> 목록에 없고 내가 말하지도 않은 내용은 지어내지 마.
+
+<span class="ph">[내 활동 정리]</span> ← 실습 페이지가 채워 줍니다</div>
+    <div class="col">
+      <div class="card acc a" style="--d:.5"><h3>답은 장면으로 씁니다</h3><p class="body">"자막 고쳤어"<br>→ <span class="key">"체육대회 영상 자막을 맞춤법 때문에 네 번 고쳐서 올렸다"</span></p></div>
+      <div class="card a" style="--d:.8"><ul class="bl"><li>질문 5개에 하나씩 답합니다</li><li>끝나도 <b>대화창을 닫지 않습니다</b></li></ul></div>
+      <p class="small a" style="--d:1">목록이 안 보인다고 하면 '정리만 복사'로 다시 보냅니다.</p>
+    </div>
+  </div>
+  <aside class="notes"><h4>2교시 연관성 인터뷰</h4><ul><li>목표는 강점 이름이 아니라 '이어지는 점'이다. 일상의 행동이 활동 속에서 드러난 장면을 찾는다.</li><li>5번은 AI가 표 끝에 강점 이름이나 진로를 먼저 말해 버리는 것을 막는다.</li><li>시연에서 짧은 답에 꼬리 질문이 붙는 장면을 보여 준다.</li></ul></aside>
+</section>
+
+<section class="slide m-c" data-mod="2 · 나의 강점 찾기">
+  <div class="hd"><div class="chip"><span class="L">2</span>나의 강점 찾기<span class="kind">실습</span></div>
+    <h2 class="t">이어지는 점에서 강점과 실제 사례를 뽑습니다</h2></div>
+  <div class="ct c2">
+    <div class="col">
+      <div class="pr sm a" style="--d:.1"><span class="id">④ 강점과 실제 사례 프롬프트</span><span class="hl">위 연관성 표를 참고해서 나의 강점 3가지와 실제 사례를 정리해 줘.</span>
+<span class="ph">1.</span> 강점은 교내·교외 활동과 일상의 행동에 함께 드러나는 것으로 골라 줘.
+<span class="ph">2.</span> <span class="hl">'실제 사례' 칸에는 교내·교외 활동만</span> 써 줘. 일상의 행동은 실제 사례로 쓰지 마.
+<span class="ph">3.</span> 실제 사례는 언제, 무엇을, 어떻게 했는지 한 줄로 써 줘.
+<span class="ph">4.</span> 표로 정리해 줘: 강점 | 실제 사례 | 이어지는 일상의 행동
+<span class="ph">5.</span> <span class="hl">표는 코드 블록에 넣어 줘.</span></div>
+    </div>
+    <div class="col a" style="--d:.5">
+      <div class="win"><div class="bar"><i></i><i></i><i></i><span>ChatGPT · 코드 블록</span></div>
+        <div class="in"><table class="tb" style="font-size:15.5px"><tr><th>강점</th><th>실제 사례</th><th>일상의 행동</th></tr>
+          <tr><td><b>끝까지 다듬기</b></td><td>방송부 · 체육대회 영상 자막을 네 번 고침</td><td>끝까지 해내기</td></tr>
+          <tr><td><b>한눈에 정리하기</b></td><td>과학 수행평가 · 발표 자료를 표 하나로 묶음</td><td>방 정리</td></tr>
+          <tr><td><b>쉽게 풀어 설명하기</b></td><td>지역아동센터 봉사 · 수학을 그림으로 설명함</td><td>친구에게 문제 설명해 주기</td></tr></table></div></div>
+      <p class="bn" style="margin-top:auto">포트폴리오에는 <b>강점과 실제 사례</b>만 들어갑니다. 오른쪽 칸은 근거로만 씁니다.</p>
+    </div>
+  </div>
+  <aside class="notes"><h4>2교시 강점과 실제 사례</h4><ul><li>2교시 순서의 ④: 연관성 표를 참고해 강점과 실제 사례를 표로, 코드 블록에 받는다.</li><li>'실제 사례' 칸에 일상의 행동이 들어가 있으면 "실제 사례 칸에는 교내·교외 활동만 써 줘"로 고쳐 달라고 한다.</li><li>이 표를 다음 장의 검증에 그대로 쓴다.</li></ul></aside>
+</section>
+
+<section class="slide m-c" data-mod="2 · 나의 강점 찾기">
+  <div class="hd"><div class="chip"><span class="L">2</span>나의 강점 찾기<span class="kind">검증</span></div>
+    <h2 class="t">AI가 준 강점을 그대로 받지 않습니다</h2></div>
+  <div class="ct" style="grid-template-rows:auto 1fr;gap:18px">
+    <div class="fl">
+      <div class="st a" style="--d:.1"><p class="k">① 내 판정</p><h3>○ △ ✕ + 이유</h3><p>실제 사례가 내가 한 활동과 맞는지 표시하고, 이유를 한 줄 씁니다.</p></div>
+      <div class="ar a" style="--d:.3">→</div>
+      <div class="st a" style="--d:.4"><p class="k">② 검증</p><h3>내 판정을 AI에게 건넵니다</h3><p>확인 질문에 다른 장면으로 답하고, 검증 표를 받습니다.</p></div>
+      <div class="ar a" style="--d:.6">→</div>
+      <div class="st on a" style="--d:.7"><p class="k">③ 확정</p><h3>남긴다 / 고친다 / 뺀다</h3><p>검증 표를 보고 내가 정하고, 최종 표를 받습니다.</p></div>
+    </div>
+    <div class="ct c2" style="gap:20px">
+      <div class="pr sm a" style="--d:1"><span class="id">② 검증 프롬프트 · 실습 페이지가 내 판정으로 만들어 줍니다</span><span class="hl">위 강점 3가지가 정말 나의 강점인지 검증하고 싶어.</span>
+<span class="ph">1.</span> 강점마다 <span class="hl">다른 장면에서도 이 강점을 썼는지</span> 확인 질문을 하나씩 해 줘.
+<span class="ph">2.</span> 질문이 끝나면 근거가 약하거나 과장된 점을 한 줄씩 써 줘.
+<span class="ph">3.</span> 표로 정리해 줘: 강점 | 내 판정 | 실제 사례 | 약한 점 | 검증 결과
+<span class="ph">[내 판정]</span> 3. 리더십 / △ 애매하다 / 고친다 / 이유: 정리만 맡았다</div>
+      <div class="pr sm a" style="--d:1.2"><span class="id">③ 확정 요청 예시</span>검증 결과를 보고 정했어. 첫째와 둘째 강점은 그대로 남길게. <span class="hl">셋째 강점은 근거가 부족하다고 나왔으니,</span> 네가 제안한 이름 중 내 활동에 더 맞는 것으로 고쳐 줘. 고친 뒤 최종 강점 표를 같은 세 칸 모양으로 다시 보여 줘.
+<span class="hl">최종 강점 표는 코드 블록에 넣어서 정리해 줘.</span></div>
+    </div>
+  </div>
+  <aside class="notes"><h4>2교시 강점 검증</h4><ul><li>"확인하고 정하는 사람은 나다"를 직접 해 보는 자리다. "AI가 그러던데요"의 반대.</li><li>① 판정은 체크로 끝나지 않는다. 실습 페이지가 ①의 표시와 이유를 묶어 ② 검증 프롬프트를 만든다. ①을 다 채워야 복사 버튼이 켜진다.</li><li>②에서 AI는 강점마다 "다른 장면에서도 썼는가"를 묻는다. 다른 장면이 떠오르지 않는 강점은 근거가 약한 강점이다. '고친다'에는 새 이름 2개, '뺀다'에는 다른 후보 1개를 받는다.</li><li>③은 검증 표를 보고 학생이 정한다. AI의 '근거 충분/부족'도 재료일 뿐이다.</li></ul></aside>
+</section>
+
+<section class="slide m-c" data-mod="2 · 나의 강점 찾기">
+  <div class="hd"><div class="chip"><span class="L">2</span>나의 강점 찾기<span class="kind">저장</span></div>
+    <h2 class="t">최종 강점 표를 '내 강점' 칸에 붙여 넣습니다</h2></div>
+  <div class="ct c2">
+    <div class="col a" style="--d:.1">
+      <div class="win"><div class="bar"><i></i><i></i><i></i><span>실습 페이지 · 내 강점</span></div>
+        <div class="in"><table class="tb" style="font-size:15.5px"><tr><th>강점</th><th>실제 사례</th><th>일상의 행동</th></tr>
+          <tr><td><b>끝까지 다듬기</b></td><td>방송부 · 체육대회 영상 자막을 네 번 고침</td><td>끝까지 해내기</td></tr>
+          <tr><td><b>한눈에 정리하기</b></td><td>과학 수행평가 · 발표 자료를 표 하나로 묶음</td><td>방 정리</td></tr>
+          <tr><td><b>쉽게 풀어 설명하기</b></td><td>지역아동센터 봉사 · 수학을 그림으로 설명함</td><td>친구에게 문제 설명해 주기</td></tr></table></div></div>
+    </div>
+    <div class="col a" style="--d:.5">
+      <div class="done"><b>완료 기준</b> · 내 판정으로 검증까지 마쳤고, 최종 강점 표가 저장돼 있습니다.</div>
+      <div class="card"><ul class="lv">
+        <li><span class="tag basic">기본</span>최종 표를 복사해 '내 강점' 칸에 붙여 넣습니다.</li>
+        <li><span class="tag chal">도전</span>"내 강점 중 아직 근거가 약한 것은 어떤 활동으로 키울 수 있을지" 묻고, 답을 로드맵에서 키울 활동 후보로 메모해 둡니다.</li>
+      </ul></div>
+      <p class="bn" style="margin-top:auto">대화창은 닫지 않습니다. <b>같은 대화에서 진로를 이어 찾습니다.</b></p>
+    </div>
+  </div>
+  <aside class="notes"><h4>2교시 저장</h4><ul><li>붙여 넣지 않으면 3교시에 재료가 비어 있다. 한 명씩 '저장됨' 표시를 확인한다.</li><li>이 표가 3교시 포트폴리오의 재료가 된다고 말한다.</li></ul></aside>
+</section>
+
+<!-- ===================== 2교시 · 진로와 로드맵 ===================== -->
+
+<section class="slide div m-g s-d3" data-mod="3 · 진로와 로드맵">
+  <style>
+    .s-d3 .vf{display:flex;flex-direction:column;gap:8px}
+    .s-d3 .vf div{display:flex;gap:14px;align-items:center;padding:22px 20px;border-radius:12px;background:var(--soft);font-size:22px;font-weight:650;color:var(--ink)}
+    .s-d3 .vf div.on{background:var(--soft-acc)}
+    .s-d3 .vf b{flex:0 0 30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:14px}
+    .s-d3 .vf small{margin-left:auto;font-size:16.5px;font-weight:500;color:var(--muted)}
+  </style>
+  <div class="lp">
+    <p class="k">2교시 · 이어서</p>
+    <h2>진로 찾기와<br>로드맵</h2>
+    <p>확정한 강점으로 진로를 고르고, 단계마다 확인하며 로드맵을 만듭니다</p>
+    <span class="mode">혼자 실습</span>
+    <span class="big">3</span>
+  </div>
+  <div class="rp">
+    <p class="lab a" style="--d:.1">고른 진로와 이유, 그리고 내 로드맵</p>
+    <div class="vf">
+      <div class="a" style="--d:.2"><b>1</b>진로 찾기<small>갈래를 골라 표를 받습니다</small></div>
+      <div class="on a" style="--d:.4"><b>2</b>판정<small>정하는 것은 나입니다</small></div>
+      <div class="a" style="--d:.6"><b>3</b>서툰 점 점검과 보완<small>전부 고치지 않습니다</small></div>
+      <div class="a" style="--d:.8"><b>4</b>로드맵 A → B → C<small>단계마다 멈추고 확인합니다</small></div>
+    </div>
+  </div>
+  <aside class="notes"><h4>진로와 로드맵 여는 말</h4><ul><li>강점 인터뷰와 같은 대화에서 이어 간다. 강점 표가 대화에 남아 있다.</li></ul></aside>
+</section>
+
+<section class="slide m-g" data-mod="3 · 진로와 로드맵">
+  <div class="hd"><div class="chip"><span class="L">3</span>진로와 로드맵<span class="kind">갈래 고르기</span></div>
+    <h2 class="t">지금 내 상태에 맞는 갈래를 고릅니다</h2></div>
+  <div class="ct c2">
+    <div class="tile a" style="--d:.1"><p class="k">[가] 연결하기</p><h3>되고 싶은 직업이나<br>가고 싶은 분야가 하나 있다</h3><p>그 진로에 필요한 능력과 내 강점이 얼마나 이어지는지 봅니다.</p>
+      <p class="small" style="margin-top:auto">받는 표: 필요한 능력 | 연결되는 내 강점 | 근거 | 연결 정도</p></div>
+    <div class="tile on a" style="--d:.4"><p class="k">[나] 찾아가기</p><h3>아직 없다 / 못 정했다 /<br>있지만 확신이 없다</h3><p>내 강점과 교내·교외 활동으로 진로 후보 5개를 받습니다.</p>
+      <p class="small" style="margin-top:auto;color:var(--ink)">받는 표: 진로 | 주로 하는 일 | 연결되는 내 강점 | 근거 | 걱정할 점</p></div>
+  </div>
+  <p class="bn a" style="--d:.8">"진로가 없다"는 뒤처진 것이 아닙니다. <b>고1에게는 [나]가 보통입니다.</b></p>
+  <aside class="notes"><h4>갈래 고르기</h4><ul><li>실습 페이지에서 하나를 누르면 그 갈래의 프롬프트만 보인다.</li><li>시연: [가]에서 '연결 없음'이 나오는 장면과 [다]로 넘어가는 장면.</li></ul></aside>
+</section>
+
+<section class="slide m-g" data-mod="3 · 진로와 로드맵">
+  <div class="hd"><div class="chip"><span class="L">3</span>진로와 로드맵<span class="kind">실습</span></div>
+    <h2 class="t">듣기 좋은 말을 막는 조건을 넣습니다</h2></div>
+  <div class="ct c2">
+    <div class="col a" style="--d:.1">
+      <div class="pr sm" style="flex:1"><span class="id">[가] 연결하기 · 핵심 조건</span><span class="hl">내가 바라는 진로와 내 강점이 얼마나 연결되는지 알고 싶어.</span>
+<span class="ph">1.</span> 내가 바라는 진로는 <span class="ph">______</span> 이야.
+<span class="ph">3.</span> 능력마다 내 강점 3가지 중 연결되는 것을 찾아 줘. 근거는 내가 인터뷰에서 답한 내용만 써 줘.
+<span class="ph">5.</span> <span class="hl">연결되지 않으면 억지로 잇지 말고 '없음'이라고 써 줘.</span> 듣기 좋게 말하지 않아도 돼.</div>
+    </div>
+    <div class="col a" style="--d:.5">
+      <div class="pr sm" style="flex:1"><span class="id">[나] 찾아가기 · 핵심 조건</span><span class="hl">내 강점을 바탕으로 나에게 어울릴 만한 진로를 찾고 싶어.</span>
+<span class="ph">1.</span> 내 강점 3가지와 내 교내·교외 활동을 바탕으로 진로 후보 5개를 찾아 줘.
+<span class="ph">2.</span> 후보는 서로 다른 분야에서 골라 줘. 실제로 있는 직업만 써 줘.
+<span class="ph">4.</span> <span class="hl">순위를 매기거나 하나를 추천하지는 마.</span> 고르는 것은 내가 할게.</div>
+    </div>
+  </div>
+  <p class="src a" style="--d:.9">전체 프롬프트는 실습 페이지에 있습니다. 처음 듣는 직업은 "______은 하루를 어떻게 보내는지 3줄로 알려 줘"로 한 번 더 묻습니다.</p>
+  <aside class="notes"><h4>[가] 또는 [나]</h4><ul><li>두 프롬프트 모두 "확실하지 않은 내용에는 '확인 필요'라고 써 줘"가 들어 있다.</li><li>[가]는 표를 받으면 '강함'의 개수를 실습 페이지에 적는다.</li><li>[가] 5번의 까닭: AI는 무엇이든 그럴듯하게 이어 준다. '없음'이 나와야 판정할 수 있다.</li><li>[나]는 후보마다 실습 페이지에서 끌린다 / 모르겠다 / 아니다를 누르게 한다.</li></ul></aside>
+</section>
+
+<section class="slide m-g" data-mod="3 · 진로와 로드맵">
+  <div class="hd"><div class="chip"><span class="L">3</span>진로와 로드맵<span class="kind">판정</span></div>
+    <h2 class="t">AI의 표는 재료입니다. 정하는 것은 나입니다</h2></div>
+  <div class="ct c2">
+    <div class="col a" style="--d:.1">
+      <table class="tb"><tr><th style="width:32%">물음</th><th>[가]에서</th><th>[나]에서</th></tr>
+        <tr><td><b>① 강점과 연결되는가</b></td><td>'강함'이 2개 이상인가</td><td>근거가 실제 내 활동인가</td></tr>
+        <tr><td><b>② 마음이 가는가</b></td><td>표를 보고도 하고 싶은가</td><td>'끌린다'가 하나라도 있는가</td></tr></table>
+      <div class="card acc"><h3>둘 다 '예'라면</h3><p class="body">진로 확정 → <span class="key">고른 이유 한 줄</span>을 씁니다.</p></div>
+    </div>
+    <div class="col a" style="--d:.5">
+      <div class="card"><h3>[다] 강점 위주로 다시 찾기</h3>
+        <p class="body">정하기 어려운 <span class="key">이유를 구체적으로</span> 씁니다. 이유가 다음 후보를 바꿉니다.</p>
+        <ul class="bl" style="margin-top:10px"><li style="font-size:18.5px">"사람들 앞에 서는 일은 하고 싶지 않다"</li><li style="font-size:18.5px">"하루 종일 혼자 앉아서 하는 일은 싫다"</li><li style="font-size:18.5px">"다 들어 본 직업이다. 덜 알려진 직업도 보고 싶다"</li></ul></div>
+      <div class="done"><b>다시 찾기는 2번까지</b> · 그래도 못 정하면 가장 덜 싫은 후보를 '오늘의 연습 진로'로 정합니다. 진로는 언제든 바꿀 수 있습니다.</div>
+    </div>
+  </div>
+  <aside class="notes"><h4>판정과 [다]</h4><ul><li>"다른 거 추천해 줘"만 보내면 비슷한 후보가 또 나온다. 1교시의 "간단한 요청은 모호한 요청"을 다시 꺼낸다.</li><li>[가]에서 연결이 약하면 ㉠ 진로는 그대로 두고 약한 능력을 키우거나 ㉡ [다]로 가서 다른 진로도 본다. 학생이 고른다.</li><li>연결이 약하다는 것은 포기하라는 뜻이 아니다. 약한 능력이 곧 로드맵에서 키울 것이 된다.</li></ul></aside>
+</section>
+
+<section class="slide m-g s-why" data-mod="3 · 진로와 로드맵">
+  <style>
+    .s-why .ct{align-content:center;gap:26px}
+    .s-why .sen{font-size:34px;font-weight:700;line-height:1.6;color:var(--ink);letter-spacing:-.02em}
+    .s-why .sen u{text-decoration:none;display:inline-block;min-width:150px;border-bottom:3px solid var(--acc);color:var(--acc);text-align:center;padding:0 10px}
+    .s-why .egx{padding:18px 22px;border-radius:12px;background:var(--soft-acc);font-size:20px;line-height:1.6;color:var(--ink)}
+  </style>
+  <div class="hd"><div class="chip"><span class="L">3</span>진로와 로드맵<span class="kind">내가 쓴다</span></div>
+    <h2 class="t">고른 이유를 한 줄로 씁니다</h2></div>
+  <div class="ct">
+    <p class="sen a" style="--d:.1">나는 <u>진로</u>을(를) 골랐다.<br>내 강점 <u>강점</u>이(가) 이 일의 <u>하는 일</u>와(과) 연결되기 때문이다.</p>
+    <p class="egx a" style="--d:.6">예: 나는 <b>영상 편집자</b>를 골랐다. 내 강점 <b>'끝까지 다듬기'</b>가 이 일의 <b>'반복해서 고치는 편집'</b>과 연결되기 때문이다.</p>
+    <p class="small a" style="--d:.9">빈칸이 막히면 표의 '연결되는 내 강점'과 '주로 하는 일' 칸에서 그대로 가져옵니다. 이 한 줄은 포트폴리오에 그대로 들어갑니다.</p>
+  </div>
+  <aside class="notes"><h4>고른 이유 한 줄</h4><ul><li>완료 기준: 실습 페이지에 고른 진로와 이유 한 줄이 적혀 있다.</li><li>실습 페이지가 세 칸을 이어 문장으로 만들어 준다.</li></ul></aside>
+</section>
+
+<section class="slide m-g" data-mod="3 · 진로와 로드맵">
+  <div class="hd"><div class="chip"><span class="L">3</span>진로와 로드맵<span class="kind">서툰 점 점검</span></div>
+    <h2 class="t">서툰 점을 전부 고칠 필요는 없습니다</h2></div>
+  <div class="ct" style="grid-template-rows:auto 1fr;gap:18px">
+    <div class="fl">
+      <div class="st a" style="--d:.1"><p class="k">① 보내기</p><h3>복사해서 보냅니다</h3><p>고른 진로는 실습 페이지가 채웁니다. AI가 같은 대화에서 내 서툰 점 3가지를 찾아옵니다.</p></div>
+      <div class="ar a" style="--d:.3">→</div>
+      <div class="st a" style="--d:.4"><p class="k">② 근거 확인</p><h3>내가 적거나 말한 것인가</h3><p>근거 칸을 봅니다. 내 활동 정리나 답에 없는 것은 AI가 지어낸 것입니다.</p></div>
+      <div class="ar a" style="--d:.6">→</div>
+      <div class="st on a" style="--d:.7"><p class="k">③ 내가 정한다</p><h3>서툰 점마다 하나를 고릅니다</h3><p>아래 셋 가운데 하나입니다.</p></div>
+    </div>
+    <div class="ct c3" style="gap:16px">
+      <div class="tile on a" style="--d:1"><p class="k">꼭 필요한데 메울 강점이 없다</p><h3>키운다</h3><p>보완 방법 하나를 골라 <b>내가 할 수 있는 크기로</b> 고쳐 씁니다.</p></div>
+      <div class="tile a" style="--d:1.15"><p class="k">내 강점으로 대신할 수 있다</p><h3>강점으로 메운다</h3><p>어떤 강점으로 메울지 한 줄로 씁니다.</p></div>
+      <div class="tile a" style="--d:1.3"><p class="k">큰 상관이 없다</p><h3>그대로 둔다</h3><p>아무것도 하지 않습니다.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><h4>서툰 점 점검과 보완</h4><ul><li>고쳐 쓰기 예: "매일 영어 뉴스 30분 듣기" → "월·수·금 등굣길에 영어 영상 한 편 보기".</li><li>AI가 아는 것은 내 활동 정리, 인터뷰와 검증에서 한 답까지다. 빠진 서툰 점은 "내 서툰 점에 ______도 넣어서 표를 다시 만들어 줘"로 더한다.</li><li>시간이 모자라면 서툰 점을 1가지만 한다.</li></ul></aside>
+</section>
+
+<section class="slide m-g s-road" data-mod="3 · 진로와 로드맵">
+  <style>
+    .s-road .abc{display:flex;flex-direction:column;gap:12px;height:100%}
+    .s-road .abc>div{display:grid;grid-template-columns:54px 1fr 1fr;gap:18px;align-items:center;flex:1;padding:14px 20px;border-radius:12px;background:var(--soft)}
+    .s-road .abc b{width:46px;height:46px;border-radius:12px;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:22px}
+    .s-road .abc h3{font-size:24px;font-weight:750;color:var(--ink)}
+    .s-road .abc p{font-size:18.5px;line-height:1.45;margin-top:4px}
+    .s-road .abc .q{padding:10px 14px;border-radius:9px;background:#fff;border:1px solid var(--hair);font-size:18.5px;line-height:1.45;color:var(--ink)}
+    .s-road .abc .q::before{content:"확인 ";font-weight:800;color:var(--acc)}
+  </style>
+  <div class="hd"><div class="chip"><span class="L">3</span>진로와 로드맵<span class="kind">실습</span></div>
+    <h2 class="t">한 번에 최종안을 받지 않습니다. 단계마다 멈춥니다</h2></div>
+  <div class="ct">
+    <div class="abc">
+      <div class="a" style="--d:.1"><b>A</b><div><h3>진로 알아보기</h3><p>관련 학과, 자격증, AI가 대신할 일과 사람이 계속 할 일</p></div><p class="q">실제로 있는 학과·자격증인가? 새 탭에서 직접 검색해 1개 이상 확인합니다.</p></div>
+      <div class="a" style="--d:.4"><b>B</b><div><h3>시기별 뼈대</h3><p>고1, 고2, 고3, 졸업 후의 목표와 활동</p></div><p class="q">내가 실제로 할 수 있는가? 내가 정한 보완 방법이 활동으로 들어 있는가?</p></div>
+      <div class="a" style="--d:.7"><b>C</b><div><h3>이번 학기 실천</h3><p>지금 할 일 3가지 (기간과 방법)</p></div><p class="q">기간과 방법이 구체적인가? 하나에 이번 주에 할 날짜를 적었는가?</p></div>
+    </div>
+  </div>
+  <p class="bn a" style="--d:1">걸리면 고치는 말로 요청합니다: <b>"어디를 + 어떻게"</b> · "B의 고2 활동이 너무 많아. 2개로 줄여 줘."</p>
+  <aside class="notes"><h4>로드맵 A~C</h4><ul><li>시연: "한 번에 최종안"과 "단계별 확인"을 견주어 보여 준다.</li><li>A의 확인은 AI에게 다시 묻지 않고 포털이나 커리어넷에서 직접 검색한다.</li><li>고른 진로, 고른 이유, 보완 방법은 실습 페이지가 시작 프롬프트 1번에 채워 준다.</li></ul></aside>
+</section>
+
+<section class="slide m-g" data-mod="3 · 진로와 로드맵">
+  <div class="hd"><div class="chip"><span class="L">3</span>진로와 로드맵<span class="kind">저장</span></div>
+    <h2 class="t">최종 로드맵을 코드 블록으로 받아 저장합니다</h2></div>
+  <div class="ct c2">
+    <div class="col a" style="--d:.1">
+      <div class="pr sm"><span class="id">3-6 정리 요청</span><span class="hl">지금까지 단계별로 확인한 내용으로 최종 로드맵을 정리해 줘.</span>
+<span class="ph">1.</span> 이 순서로 써 줘: 진로와 이유 → 서툰 점과 보완 → 표 → 할 일 3가지
+<span class="ph">2.</span> 내가 고쳐 달라고 한 내용은 고친 대로 넣고, 새 내용은 더하지 마.
+<span class="ph">3.</span> <span class="hl">최종 로드맵 전체를 코드 블록 하나에 넣어 줘.</span></div>
+      <div class="done"><b>완료 기준</b> · 코드 블록의 복사 버튼으로 옮긴 최종 로드맵이 '내 로드맵' 칸에 저장돼 있고, 이번 주에 할 날짜가 적혀 있습니다.</div>
+      <div class="card acc"><h3>시간이 모자라면</h3><p class="body">A~C를 다 못 했어도, 받은 데까지로 정리 요청을 보냅니다. 3교시는 그 기록으로 시작합니다.</p></div>
+      <p class="bn" style="margin-top:auto">끝나면 <b>'내 기록 내려받기'</b>를 누릅니다.</p>
+    </div>
+    <div class="col a" style="--d:.5">
+      <div class="card" style="flex:1"><h3><span class="tag chal">도전</span>걸림돌과 대책</h3>
+        <div class="pr sm" style="margin-top:14px"><span class="id">도전</span><span class="hl">이 로드맵이 계획대로 되지 않는다면 그 이유가 무엇일지 알고 싶어.</span>
+<span class="ph">1.</span> 가능성이 큰 이유 3가지만 써 줘.
+<span class="ph">2.</span> 고등학교 1학년에게 실제로 일어날 만한 이유로 써 줘.
+<span class="ph">3.</span> 해결 방법은 쓰지 마. 내가 직접 쓸게.</div>
+        <p class="small" style="margin-top:12px;color:var(--ink)">대책은 실습 페이지에 내가 한 줄씩 씁니다.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><h4>2교시 저장 확인</h4><ul><li>정리 요청(실습 3-6)은 A~C를 다 확인한 뒤에 보낸다. 코드 블록으로 받으면 표와 줄바꿈이 깨지지 않고 한 번에 복사된다.</li><li>다른 도전: 이 일을 실제로 하는 사람에게만 물을 수 있는 질문 3개 쓰기, 거꾸로 로드맵(졸업 후 → 고1).</li></ul></aside>
+</section>
+
+<!-- ===================== 3교시 · 포트폴리오 ===================== -->
+
+<section class="slide div m-f s-d4" data-mod="4 · 포트폴리오 페이지">
+  <style>
+    .s-d4 .g6{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .s-d4 .g6 div{display:flex;gap:12px;align-items:center;padding:22px 16px;border-radius:12px;background:var(--soft);font-size:20px;font-weight:650;color:var(--ink);line-height:1.35}
+    .s-d4 .g6 b{flex:0 0 30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:14px}
+    .s-d4 .g6 small{display:block;font-size:15.5px;font-weight:500;color:var(--muted)}
+  </style>
+  <div class="lp">
+    <p class="k">3교시</p>
+    <h2>포트폴리오<br>페이지 만들기</h2>
+    <p>2교시에 확정한 기록을 정리해, 내 이름으로 열리는 페이지로 만듭니다</p>
+    <span class="mode">혼자 실습</span>
+    <span class="big">4</span>
+  </div>
+  <div class="rp">
+    <p class="lab a" style="--d:.1">내 포트폴리오 HTML·PDF 파일과 공개 주소</p>
+    <div class="g6">
+      <div class="a" style="--d:.2"><b>1</b><span>내용 정리<small>ChatGPT 새 대화</small></span></div>
+      <div class="a" style="--d:.3"><b>2</b><span>보관 + 공개 전 확인<small>실습 페이지</small></span></div>
+      <div class="a" style="--d:.4"><b>3</b><span>템플릿 고르기<small>실습 페이지</small></span></div>
+      <div class="a" style="--d:.5"><b>4</b><span>페이지 만들기<small>ChatGPT</small></span></div>
+      <div class="a" style="--d:.6"><b>5</b><span>수정<small>"어디를 + 어떻게"</small></span></div>
+      <div class="a" style="--d:.7"><b>6</b><span>HTML·PDF로 저장해 제출<small>실습 페이지</small></span></div>
+    </div>
+    <p class="body a" style="--d:1">만들기는 내가, <span class="key">인터넷에 올리기는 선생님이</span> 모아서 한 번에 합니다.</p>
+  </div>
+  <aside class="notes"><h4>3교시 여는 말</h4><ul><li>배포해 둔 예시 포트폴리오를 주소로 먼저 연다.</li><li>ChatGPT 무료 계정으로는 페이지를 만들 수는 있지만 올릴 수는 없다. 학생은 배포 서비스에 가입하지 않는다.</li></ul></aside>
+</section>
+
+<section class="slide m-f" data-mod="4 · 포트폴리오 페이지">
+  <div class="hd"><div class="chip"><span class="L">4</span>포트폴리오 페이지<span class="kind">① 내용 정리</span></div>
+    <h2 class="t">새 대화에서, 내 기록을 마크다운으로 정리합니다</h2></div>
+  <div class="ct c2">
+    <div class="col a" style="--d:.1">
+      <div class="card acc"><h3>새 대화를 엽니다</h3><p class="body">2교시 대화는 길어져서 AI가 앞부분을 놓칠 수 있습니다. 실습 페이지가 <span class="key">[내 기록]을 프롬프트 끝에 붙여 줍니다.</span> 다시 입력할 것이 없습니다.</p></div>
+      <div class="card"><h3>프롬프트의 핵심 조건</h3><ul class="bl"><li>[내 기록]에 있는 내용만 쓴다. 지어내지 않는다</li><li>없는 정보는 그 자리에 <b>'(채울 것: 무엇)'</b>이라고 표시한다</li><li>이름은 내 이름으로 쓰고, 연락처는 넣지 않는다</li><li>마크다운으로, 코드 상자 하나에 담는다</li></ul></div>
+    </div>
+    <div class="pr mdbox a" style="--d:.5;font-size:17px;line-height:1.5"><span class="id">받게 되는 모양</span><span class="hl"># 김하늘의 진로 포트폴리오</span>
+
+<span class="ph">## 한 줄 소개</span>
+- 이야기를 영상으로 정리해 전하는 것을 좋아하는 고1
+
+<span class="ph">## 희망 진로와 고른 이유</span>
+- 영상 편집자. 내 강점 '끝까지 다듬기'가 편집의 반복 수정과 이어진다.
+
+<span class="ph">## 나의 강점 3가지</span>
+- 끝까지 다듬기: 방송부에서 체육대회 영상 자막을 네 번 고쳐 올렸다
+
+<span class="ph">## 내가 해 온 활동</span>
+- [교내] 방송부: 1학기 체육대회 영상 편집
+- [교외] 지역아동센터 봉사 <span class="hl">(채울 것: 기간)</span></div>
+  </div>
+  <aside class="notes"><h4>3교시 ① 내용 정리</h4><ul><li>구성: 한 줄 소개 → 희망 진로와 고른 이유 → 강점 3가지 → 해 온 활동 → 성장 계획 → 로드맵 → 이번 학기에 할 일.</li><li>'해 온 활동'에는 교내·교외 활동만 들어간다. 일상의 행동은 실습 페이지 기록에도 넣지 않고, 프롬프트에도 '넣지 마'가 들어 있다.</li><li>실습 페이지 맨 위에 2교시 기록 다섯 가지가 채워졌는지 표시된다. 빈 칸이 있는 학생은 2교시 대화에서 표를 복사해 온다.</li><li>ChatGPT가 막히면 '내 기록으로 마크다운 만들기' 버튼을 쓴다(AI 없이).</li></ul></aside>
+</section>
+
+<section class="slide m-f" data-mod="4 · 포트폴리오 페이지">
+  <div class="hd"><div class="chip"><span class="L">4</span>포트폴리오 페이지<span class="kind">② 확인</span></div>
+    <h2 class="t">공개하기 전에, 내가 직접 확인합니다</h2></div>
+  <div class="ct c2">
+    <div class="col a" style="--d:.1">
+      <ol class="steps">
+        <li><span class="no">1</span>코드 상자의 복사 버튼을 누르고 '내 포트폴리오 내용' 칸에 붙여 넣습니다</li>
+        <li><span class="no">2</span><span><b>'(채울 것)'</b>을 처리합니다. 넣을 것이 있으면 내가 쓰고, 없으면 그 줄을 지웁니다</span></li>
+        <li><span class="no">3</span>오른쪽 세 가지를 내 눈으로 확인합니다</li>
+      </ol>
+      <p class="bn" style="margin-top:auto">'(채울 것)'은 <b>AI에게 채워 달라고 하지 않습니다.</b></p>
+    </div>
+    <div class="col a" style="--d:.5">
+      <p style="font-size:17px;font-weight:700;color:var(--acc)">공개 전 확인</p>
+      <div class="card acc" style="flex:1"><ul class="bl" style="gap:16px">
+        <li style="font-size:21px">전화번호, 이메일, 주소, SNS 계정 없음</li>
+        <li style="font-size:21px">내가 하지 않은 활동, 없는 자격증·수상 없음</li>
+        <li style="font-size:21px">'(채울 것)'이 남아 있지 않음</li>
+      </ul></div>
+      <div class="done"><b>첫 결과물</b> · 확인을 마친 마크다운. 뒤에서 막혀도 이 파일은 가져갑니다.</div>
+    </div>
+  </div>
+  <aside class="notes"><h4>3교시 ② 보관과 공개 전 확인</h4><ul><li>실습 페이지에는 체크 칸이 없다. 세 가지는 학생이 직접 읽으며 확인한다.</li><li>.md 파일로 내려받을 수 있다.</li></ul></aside>
+</section>
+
+<section class="slide m-f s-tpl" data-mod="4 · 포트폴리오 페이지">
+  <style>
+    .s-tpl .th{height:230px;flex:0 0 auto;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--hair)}
+    .s-tpl .th i{display:block;border-radius:5px}
+    .s-tpl .t1{background:#fff}.s-tpl .t1 .h{height:54px;background:#1f3a8a}.s-tpl .t1 .r{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:1}.s-tpl .t1 .r i{background:#e8eefb}.s-tpl .t1 .l{height:16px;background:#c9d6f5}
+    .s-tpl .t2{background:#f6efe2;flex-direction:row!important}.s-tpl .t2 .s{flex:0 0 34%;background:#c8541e}.s-tpl .t2 .m{flex:1;display:flex;flex-direction:column;gap:8px}.s-tpl .t2 .m i{flex:1;background:#fff}
+    .s-tpl .t3{background:#161a22}.s-tpl .t3 .h{height:40px;background:#f4d35e;width:60%}.s-tpl .t3 i.b{flex:1;background:#2a303b}
+    .s-tpl .tile{padding:16px;justify-content:flex-start}
+    .s-tpl .tile h3{font-size:24px;margin-top:8px}
+    .s-tpl .tile p{font-size:18px}
+  </style>
+  <div class="hd"><div class="chip"><span class="L">4</span>포트폴리오 페이지<span class="kind">③ 템플릿</span></div>
+    <h2 class="t">내 진로와 어울리는 분위기를 고릅니다</h2></div>
+  <div class="ct c3">
+    <div class="tile a" style="--d:.1"><div class="th t1"><i class="h"></i><div class="r"><i></i><i></i><i></i></div><i class="l"></i></div><h3>남색 카드</h3><p>흰 바탕에 남색 포인트, 강점은 카드 3장을 가로로</p></div>
+    <div class="tile on a" style="--d:.3"><div class="th t2"><i class="s"></i><div class="m"><i></i><i></i><i></i></div></div><h3>베이지 2단</h3><p>왼쪽에 소개가 고정되고 오른쪽에 내용이 이어지는 2단</p></div>
+    <div class="tile a" style="--d:.5"><div class="th t3"><i class="h"></i><i class="b"></i><i class="b"></i></div><h3>어두운 무대</h3><p>짙은 바탕에 노란 포인트, 큰 글자로 또렷하게</p></div>
+  </div>
+  <p class="bn a" style="--d:.8">하나를 누르면 그 디자인의 <b>설명 글</b>이 다음 프롬프트 3번에 들어갑니다. 그림을 첨부하지 않습니다.</p>
+  <aside class="notes"><h4>3교시 ③ 템플릿 고르기</h4><ul><li>고르는 기준은 하나만 준다: "내 진로와 어울리는 분위기인가."</li><li>HTML을 만들고 고치는 도중에 대화가 잠기면 안 되므로 첨부는 쓰지 않는다.</li></ul></aside>
+</section>
+
+<section class="slide m-f" data-mod="4 · 포트폴리오 페이지">
+  <div class="hd"><div class="chip"><span class="L">4</span>포트폴리오 페이지<span class="kind">④ 만들기</span></div>
+    <h2 class="t">마크다운과 디자인 설명으로 페이지를 만듭니다</h2></div>
+  <div class="ct c73">
+    <div class="pr sm a" style="--d:.1"><span class="id">만들기 프롬프트</span><span class="hl">아래 내용으로 나의 진로 포트폴리오 웹페이지를 HTML 파일 하나로 만들어 줘.</span>
+<span class="ph">1.</span> 들어갈 내용은 맨 아래 마크다운이야. 구성 순서와 사실은 바꾸지 마.
+<span class="ph">2.</span> 문장은 짧고 분명하게 다듬어 줘. 내가 쓰지 않은 활동, 자격증, 수상, 숫자는 더하지 마.
+<span class="ph">3.</span> 디자인: <span class="ph">(고른 템플릿의 설명)</span>
+<span class="ph">4.</span> 사진은 넣지 말고, 내 이름의 첫 글자가 들어간 동그라미로 대신해 줘.
+<span class="ph">5.</span> 휴대폰에서도 잘 보이게 해 줘.
+<span class="ph">6.</span> 디자인(CSS)도 HTML 안에 넣어 파일 하나로 만들고, 바깥의 이미지나 파일은 쓰지 마.
+<span class="ph">7.</span> 코드는 코드 상자 하나에 처음부터 끝까지 다 써 줘. 고칠 때도 전체 코드를 다시 줘.
+
+<span class="ph">(내 포트폴리오 내용 마크다운)</span> ← 실습 페이지가 붙여 줍니다</div>
+    <div class="col">
+      <p class="a" style="--d:.5;font-size:17px;font-weight:700;color:var(--acc)">화면으로 확인하는 방법</p>
+      <div class="tile cp on a" style="--d:.6"><p class="k">항상 됩니다</p><h3>실습 페이지의 '화면 보기'</h3><p>코드 복사 → '내 코드' 칸에 붙여넣기 → 화면 보기</p></div>
+      <div class="tile cp a" style="--d:.8"><p class="k">보이면 더 빠릅니다</p><h3>ChatGPT의 미리보기 버튼</h3><p>코드 상자에 버튼이 보이면 누릅니다</p></div>
+      <p class="small a" style="--d:1">다듬는 것은 문장이고, 사실은 그대로입니다.</p>
+    </div>
+  </div>
+  <aside class="notes"><h4>3교시 ④ 1차 생성과 화면 확인</h4><ul><li>①에서 연 새 대화에서 이어 간다.</li><li>6번과 7번은 무료 채팅에서 꼭 필요하다. 파일이 나뉘거나 코드가 조각나면 화면으로 볼 수 없다.</li><li>미리보기 버튼은 강사 시험에서 무료 계정에 보였다. 학생 계정에서도 되는지 수업 전에 다시 확인한다.</li></ul></aside>
+</section>
+
+<section class="slide m-f" data-mod="4 · 포트폴리오 페이지">
+  <div class="hd"><div class="chip"><span class="L">4</span>포트폴리오 페이지<span class="kind">④ 확인</span></div>
+    <h2 class="t">화면을 내 마크다운과 견주어 봅니다</h2></div>
+  <div class="ct c2">
+    <div class="col a" style="--d:.1">
+      <p style="font-size:17px;font-weight:700;color:var(--acc)">확인 항목</p>
+      <div class="card acc" style="flex:1"><ul class="bl" style="gap:16px">
+        <li style="font-size:21px">내 마크다운의 구성이 빠짐없이 들어갔는가</li>
+        <li style="font-size:21px">다듬은 문장이 <b>내가 한 일과 같은 뜻</b>인가 (부풀려지지 않았는가)</li>
+        <li style="font-size:21px">내가 쓰지 않은 활동, 자격증, 숫자가 생기지 않았는가</li>
+        <li style="font-size:21px">전화번호, 주소, 얼굴 사진이 없는가</li>
+      </ul></div>
+    </div>
+    <div class="col a" style="--d:.5">
+      <p style="font-size:17px;font-weight:700;color:var(--acc)">막힐 때</p>
+      <div class="tile cp"><p class="k">화면이 깨지거나 아래쪽이 비어 있음</p><p style="color:var(--ink);font-weight:650">"코드가 끊겼어. 전체 코드를 처음부터 끝까지 다시 줘."</p></div>
+      <div class="tile cp"><p class="k">코드 상자가 여러 개로 나옴</p><p style="color:var(--ink);font-weight:650">"코드 상자 하나에 전체를 담아 줘."</p></div>
+      <div class="tile cp"><p class="k">더 보낼 수 없다는 안내가 나옴</p><p style="color:var(--ink);font-weight:650">손을 듭니다.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><h4>3교시 ④ 확인 항목</h4><ul><li>실습 페이지가 코드가 끝까지 왔는지(끝이 &lt;/html&gt;인지) 표시해 준다.</li></ul></aside>
+</section>
+
+<section class="slide m-f" data-mod="4 · 포트폴리오 페이지">
+  <div class="hd"><div class="chip"><span class="L">4</span>포트폴리오 페이지<span class="kind">⑤ 수정</span></div>
+    <h2 class="t">한 번에 한 곳만, "어디를 + 어떻게"로 고칩니다</h2></div>
+  <div class="ct c2">
+    <div class="col a" style="--d:.1">
+      <div class="pr" style="font-size:21px;flex:1;display:block"><span class="id">수정 요청 예시</span><span class="hl">강점 부분</span>의 문장이 너무 길어. <span class="ph">강점마다 한 줄로 줄여 줘.</span></div>
+      <div class="pr" style="font-size:21px;flex:1;display:block"><span class="hl">맨 위 소개 문장</span>을 <span class="ph">'______'로 바꿔 줘.</span></div>
+      <div class="pr" style="font-size:21px;flex:1;display:block"><span class="hl">로드맵</span>을 <span class="ph">왼쪽에서 오른쪽으로 가는 4칸으로 바꿔 줘.</span></div>
+    </div>
+    <div class="col a" style="--d:.5">
+      <div class="card"><ul class="lv">
+        <li><span class="tag basic">기본</span>고칠 곳 1개를 요청하고, 전체 코드를 다시 받아 화면으로 확인합니다.</li>
+        <li><span class="tag chal">도전</span>2개째 요청, 구성 하나 더하기(내가 읽은 책, 관심 분야 소식), 다크 모드 버튼.</li>
+      </ul></div>
+      <div class="card acc"><h3>고칠 때마다 확인 항목을 다시 봅니다</h3><p class="body">고치는 중에 AI가 다른 내용을 바꿔 놓는 일이 있습니다.</p></div>
+      <div class="done"><b>수정은 2번까지</b> · 사용량과 제출할 시간을 남깁니다.</div>
+    </div>
+  </div>
+  <aside class="notes"><h4>3교시 ⑤ 수정</h4><ul><li>실습 페이지의 수정 요청 칸에 먼저 쓰고 복사한다.</li></ul></aside>
+</section>
+
+<section class="slide m-f" data-mod="4 · 포트폴리오 페이지">
+  <div class="hd"><div class="chip"><span class="L">4</span>포트폴리오 페이지<span class="kind">⑥ 제출</span></div>
+    <h2 class="t">HTML과 PDF, 두 가지로 저장해 제출합니다</h2></div>
+  <div class="ct" style="grid-template-rows:auto 1fr;gap:18px">
+    <div class="fl xl">
+      <div class="st a" style="--d:.1"><p class="k">나</p><h3>마지막 코드를 붙여 넣습니다</h3><p>'내 코드' 칸에 넣고 화면 보기로 한 번 더 확인합니다.</p></div>
+      <div class="ar a" style="--d:.3">→</div>
+      <div class="st a" style="--d:.4"><p class="k">① HTML</p><h3>'HTML로 내려받기'</h3><p>영문·숫자 이름의 .html 파일. 웹 주소가 되는 파일입니다.</p></div>
+      <div class="ar a" style="--d:.6">→</div>
+      <div class="st a" style="--d:.7"><p class="k">② PDF</p><h3>'PDF로 저장하기'</h3><p>인쇄 창에서 대상을 <b>'PDF로 저장'</b>으로 고르고 저장합니다.</p></div>
+      <div class="ar a" style="--d:.9">→</div>
+      <div class="st on a" style="--d:1"><p class="k">선생님</p><h3>두 파일을 받아 올립니다</h3><p>HTML은 주소로, PDF는 인쇄·보관용으로 남습니다.</p></div>
+    </div>
+    <div class="ct c2" style="gap:20px">
+      <div class="done a" style="--d:1.3;align-self:start"><b>완료 기준</b> · 같은 이름의 <b>.html과 .pdf</b> 두 파일을 열어 보면 내 포트폴리오가 보이고, 두 파일을 함께 제출했습니다. 빈 화면이나 오류 화면은 완료가 아닙니다.</div>
+      <div class="card a" style="--d:1.5;align-self:start"><ul class="bl"><li>파일 이름은 영문과 숫자로, 두 파일 모두 같게 씁니다 (예: p07.html, p07.pdf)</li><li>주소는 정해진 기간 뒤에 내려갑니다. <b>두 파일은 내 것으로 남습니다</b></li></ul></div>
+    </div>
+  </div>
+  <aside class="notes"><h4>3교시 ⑥ 제출과 배포</h4><ul><li>PDF는 실습 페이지의 'PDF로 저장하기'가 브라우저 인쇄 창을 연다. 배경색이 빠지지 않게 해 두었다. 대상을 'PDF로 저장'으로 바꾸는 것만 화면으로 한 번 보여 준다.</li><li>학교 PC 인쇄 창에 'PDF로 저장'이 있는지 수업 전에 확인한다. [수업 전 확인]</li><li>PDF는 쪽이 나뉠 수 있다. 내용이 잘리지 않았는지만 확인하면 된다.</li><li>제출 방법과 파일 이름 규칙, 공개 기간은 수업 전에 학교와 정한다. [확인 필요]</li><li>학생들이 수정과 제출을 하는 동안 먼저 낸 파일부터 올린다. 못 올린 파일은 수업 뒤에 올리고 주소를 따로 알린다.</li><li>학생 전체 목록이 보이는 첫 화면은 만들지 않는다.</li></ul></aside>
+</section>
+
+<section class="slide dark s-mid nologo" data-mod="">
+  <h2 class="a" style="--d:.1;margin-top:84px">만족도 조사</h2>
+  <img class="qr a" style="--d:.3;margin-top:26px;width:378px;height:378px" src="img/qr_survey.png" alt="만족도 조사 QR 코드">
+  <img class="biglogo" src="img/logo_big.png" alt="EID Consulting Platform">
+</section>
+
+<section class="slide dark s-mid nologo" data-mod="">
+  <h2 class="a" style="--d:.1;margin-top:270px;font-size:76px;font-weight:800">Q&amp;A</h2>
+  <p class="a" style="--d:.3;margin-top:14px;font-size:27px;font-weight:700;color:var(--peach)">- 무엇이든 물어보세요. -</p>
+  <img class="biglogo" src="img/logo_big.png" alt="EID Consulting Platform">
+</section>
+</div></div>
+<div id="notes" hidden></div>
+<nav id="ctl" aria-label="장표 이동">
+  <button type="button" data-a="prev" title="이전 (←)" aria-label="이전">◀</button>
+  <span id="cnt"></span>
+  <button type="button" data-a="next" title="다음 (→, 클릭)" aria-label="다음">▶</button>
+  <button type="button" data-a="notes" title="발표자 노트 (N)">노트</button>
+  <button type="button" data-a="fs" title="전체 화면 (F)">전체 화면</button>
+</nav>
+<div id="tvbox" hidden><video id="tv" playsinline preload="none"></video><button type="button" id="tvskip">건너뛰기 ▶</button></div>
+
+<script>
+// 수강생 실습 페이지 주소 (3번째 약속 장표에 표시)
+const PROMPT_URL = "";
+
+const deck = document.getElementById('deck');
+const slides = [...deck.querySelectorAll('.slide')];
+const notesEl = document.getElementById('notes');
+const bar = document.getElementById('bar');
+let cur = 0;
+
+if (PROMPT_URL) document.getElementById('promptUrl').textContent = PROMPT_URL;
+
+// 하단 바 만들기
+slides.forEach((s, i) => {
+  const f = document.createElement('div');
+  f.className = 'foot';
+  f.innerHTML = '<span>' + (s.dataset.mod || 'AI로 그리는 나의 진로와 포트폴리오') + '</span><span class="n">' + (i + 1) + ' / ' + slides.length + '</span>';
+  s.appendChild(f);
+  const lg = document.createElement('img');
+  lg.className = 'logo'; lg.src = 'img/logo.png'; lg.alt = 'EID Consulting';
+  s.appendChild(lg);
+});
+
+function fit() {
+  const k = Math.min(innerWidth / 1280, innerHeight / 720);
+  deck.style.setProperty('--k', k);
+}
+function show(i, back) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, j) => s.classList.toggle('active', j === cur));
+  const sl = slides[cur];
+  if (sl.dataset.steps) sl.dataset.step = back ? sl.dataset.steps : 0;
+  bar.style.width = ((cur + 1) / slides.length * 100) + '%';
+  document.getElementById('cnt').textContent = (cur + 1) + ' / ' + slides.length;
+  const n = sl.querySelector('.notes');
+  notesEl.innerHTML = n ? n.innerHTML : '';
+  if (location.hash !== '#' + (cur + 1)) history.replaceState(null, '', '#' + (cur + 1));
+}
+// 장면이 있는 장표(data-steps)는 장면부터 넘기고, 영상이 붙은 장표(data-after)는 영상을 튼 뒤 넘긴다
+const tvbox = document.getElementById('tvbox'), tv = document.getElementById('tv');
+let tvTarget = null;
+function playTv(src, target) {
+  tvTarget = target;
+  tv.src = src; tvbox.hidden = false;
+  tv.currentTime = 0;
+  const p = tv.play();
+  if (p && p.catch) p.catch(() => endTv(true));
+}
+function endTv(go) {
+  if (tvTarget === null) return;
+  const t = tvTarget; tvTarget = null;
+  tv.pause(); tvbox.hidden = true;
+  if (go) show(t);
+}
+tv.addEventListener('ended', () => endTv(true));
+tv.addEventListener('error', () => endTv(true));
+document.getElementById('tvskip').addEventListener('click', e => { e.stopPropagation(); endTv(true); });
+tvbox.addEventListener('click', () => endTv(true));
+function next() {
+  if (tvTarget !== null) return endTv(true);
+  const sl = slides[cur], st = +sl.dataset.steps || 0;
+  if (st && +sl.dataset.step < st) { sl.dataset.step = +sl.dataset.step + 1; return; }
+  if (sl.dataset.after && cur < slides.length - 1) return playTv(sl.dataset.after, cur + 1);
+  show(cur + 1);
+}
+function prev() {
+  if (tvTarget !== null) return endTv(false);
+  const sl = slides[cur];
+  if (+sl.dataset.steps && +sl.dataset.step > 0) { sl.dataset.step = +sl.dataset.step - 1; return; }
+  if (cur > 0) show(cur - 1, true);
+}
+function toggleFs() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+addEventListener('resize', fit);
+addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input,textarea')) return;
+  if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
+  else if (e.key === 'Escape' && tvTarget !== null) endTv(true);
+  else if (e.key === 'Home') show(0);
+  else if (e.key === 'End') show(slides.length - 1);
+  else if (e.key === 'n' || e.key === 'N') notesEl.hidden = !notesEl.hidden;
+  else if (e.key === 'f' || e.key === 'F') toggleFs();
+});
+// 마우스: 아래 단추로 이동, 장표 빈 곳을 누르면 다음
+document.getElementById('ctl').addEventListener('click', e => {
+  const a = e.target.closest('button') && e.target.closest('button').dataset.a;
+  if (a === 'prev') prev(); else if (a === 'next') next();
+  else if (a === 'notes') notesEl.hidden = !notesEl.hidden;
+  else if (a === 'fs') toggleFs();
+});
+document.querySelector('.stage').addEventListener('click', e => {
+  if (e.target.closest('button,a,input,textarea,select,label,.pr,.bld,.prev,video')) return;
+  if (String(getSelection && getSelection())) return;
+  next();
+});
+let moveT = null;
+addEventListener('mousemove', () => { document.body.classList.add('moving'); clearTimeout(moveT); moveT = setTimeout(() => document.body.classList.remove('moving'), 2500); });
+
+// 복사 버튼: http 주소에서도 되도록 예비 방법을 함께 쓴다
+function copyText(t) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t);
+  return new Promise((ok, no) => {
+    const ta = document.createElement('textarea');
+    ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy') ? ok() : no(); } catch (er) { no(er); }
+    ta.remove();
+  });
+}
+deck.addEventListener('click', e => {
+  const b = e.target.closest('.cp');
+  if (!b) return;
+  const pr = b.closest('.pr');
+  const t = [...pr.childNodes].filter(n => !(n.nodeType === 1 && (n.classList.contains('id') || n.classList.contains('cp')))).map(n => n.textContent).join('').trim();
+  copyText(t).then(() => { b.textContent = '복사됨'; setTimeout(() => b.textContent = '복사', 1200); });
+});
+
+fit();
+const h = parseInt(location.hash.slice(1), 10);
+show(isNaN(h) ? 0 : h - 1);
+</script>
+</body>
+</html>
