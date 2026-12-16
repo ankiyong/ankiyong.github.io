@@ -554,7 +554,7 @@ footer{margin-top:30px;font-size:13px;color:var(--muted);text-align:center}
         <p class="guide">사진은 <b>나 혼자, 얼굴이 밝게</b> 나온 것 한 장만 씁니다. 친구가 함께 나온 사진, 명찰이 보이는 사진은 쓰지 않습니다.</p>
       </div>
       <pre data-p="html"></pre>
-      <p class="tip">페이지에는 AI가 그린 <b>캐릭터만</b> 들어가고 내 원본 사진은 들어가지 않습니다. 복사하면 고른 템플릿의 디자인 문서 전체가 함께 복사됩니다.</p></div>
+      <p class="tip">페이지에는 AI가 그린 <b>캐릭터만</b> 들어가고 내 원본 사진은 들어가지 않습니다. 그림 파일을 만들 수 없을 때는 AI가 캐릭터를 <b>코드(SVG)로 직접 그려</b> 넣습니다. 복사하면 고른 템플릿의 디자인 문서 전체가 함께 복사됩니다.</p></div>
 
     <p class="sec">5 · 화면 확인과 수정</p>
     <div class="card" id="e5"><div class="ch"><span class="id">4-5</span><h3>받은 파일을 불러와 화면으로 보기</h3><span class="where">여기서 확인</span></div>
@@ -568,7 +568,7 @@ footer{margin-top:30px;font-size:13px;color:var(--muted);text-align:center}
     <div class="card"><div class="ch"><span class="id">4-6</span><h3>수정 요청: "어디를 + 어떻게", 한 번에 한 곳</h3><span class="where">같은 채팅 · 2번까지</span><button type="button" class="cp" data-cp="fix">복사</button></div>
       <div class="inb"><textarea data-k="fix" placeholder="예: 강점 부분의 문장이 너무 길어. 강점마다 한 줄로 줄여 줘."></textarea>
         <div class="egs" id="fixEgs"></div>
-        <p class="guide">고칠 때마다 <b>파일을 다시 받아</b> 위에서 불러오고 화면으로 확인합니다. 캐릭터가 보이지 않으면: "캐릭터 그림이 안 보여. 그림을 HTML 안에 넣어서 파일을 다시 줘."</p></div></div>
+        <p class="guide">고칠 때마다 <b>파일을 다시 받거나 코드를 다시 복사해</b> 위에 넣고 화면으로 확인합니다. 캐릭터가 보이지 않으면: "캐릭터 그림이 안 보여. 그림 파일 없이 캐릭터를 SVG 코드로 직접 그려 넣어서 다시 줘."</p></div></div>
 
     <p class="sec">6 · HTML과 PDF로 저장하고 제출</p>
     <div class="card" id="e6"><div class="ch"><span class="id">4-7</span><h3>내 포트폴리오를 HTML과 PDF 두 가지로 저장하기</h3><span class="where">제출</span></div>
@@ -651,7 +651,7 @@ $('strRows').innerHTML = [1,2,3].map(i => '<div class="rowx" style="margin-botto
 $('candRows').innerHTML = [1,2,3,4,5].map(i => '<div class="rowx" style="margin-bottom:8px"><span class="no">' + i + '</span><div class="in"><input type="text" data-k="cand' + i + '" placeholder="진로 후보 ' + i + '"><div class="cnote" data-cn="' + i + '"></div>' + optHtml('cand' + i + 'm', '끌린다|모르겠다|아니다') + '</div></div>').join('');
 $('weakRows').innerHTML = [1,2,3].map(i => '<div class="rowx" style="margin-bottom:8px"><span class="no">' + i + '</span><div class="in"><input type="text" data-k="w' + i + '" placeholder="서툰 점 ' + i + '"><div class="cnote" data-wn="' + i + '"></div>' + optHtml('w' + i + 'c', '키운다|강점으로 메운다|그대로 둔다') + '<input type="text" data-k="w' + i + 'm" placeholder="키운다 → 내 말로 고쳐 쓴 보완 방법 / 메운다 → 어떤 강점으로"></div></div>').join('');
 $('whyEgs').innerHTML = ['내가 바라는 진로와 강점이 연결되지 않았다', '사람들 앞에 서는 일은 하고 싶지 않다', '하루 종일 혼자 앉아서 하는 일은 싫다', '다 들어 본 직업이다. 덜 알려진 직업도 보고 싶다'].map(t => '<button type="button" data-set="whyNot">' + t + '</button>').join('');
-$('fixEgs').innerHTML = ['강점 부분의 문장이 너무 길어. 강점마다 한 줄로 줄여 줘.', '맨 위 소개 문장을 \'______\'로 바꿔 줘.', '캐릭터의 표정을 더 밝게 웃는 얼굴로 바꿔 줘.', '캐릭터 그림이 안 보여. 그림을 HTML 안에 넣어서 파일을 다시 줘.'].map(t => '<button type="button" data-set="fix">' + t + '</button>').join('');
+$('fixEgs').innerHTML = ['강점 부분의 문장이 너무 길어. 강점마다 한 줄로 줄여 줘.', '맨 위 소개 문장을 \'______\'로 바꿔 줘.', '캐릭터의 표정을 더 밝게 웃는 얼굴로 바꿔 줘.', '캐릭터 그림이 안 보여. 그림 파일 없이 캐릭터를 SVG 코드로 직접 그려 넣어서 다시 줘.'].map(t => '<button type="button" data-set="fix">' + t + '</button>').join('');
 $('tpls').innerHTML = TPLS.map(t => '<button type="button" class="tpl" data-tpl="' + t.k + '">' + t.th + '<b>' + t.name + '</b><small>' + t.d + '</small><em>내 캐릭터: ' + t.ch + '</em></button>').join('');
 
 /* ---------- 칸과 상태 잇기 ---------- */
@@ -872,8 +872,10 @@ C. 이번 학기에 할 일 3가지 (할 일마다 기간과 방법을 구체적
 5. 그린 캐릭터를 디자인 문서가 정한 자리에 넣어 줘. 내 원본 사진은 페이지에 넣지 마.
 6. 페이지에 쓸 내 이름: ${y(f('name'))}. ${f('klass') ? '학년·반: ' + y(f('klass')) : '학년·반은 넣지 마.'}
 7. 휴대폰에서도 잘 보이게 해 줘.
-8. 캐릭터 그림과 디자인(CSS)을 모두 HTML 안에 넣어 '포트폴리오.html' 파일 하나로 만들고, 내가 내려받을 수 있게 줘.
-9. 내가 고쳐 달라고 하면 말한 곳만 고치고, 캐릭터는 그대로 둔 파일을 다시 줘.
+8. 캐릭터 그림과 디자인(CSS)은 모두 HTML 안에 넣어 줘. 따로 받아야 하는 그림 파일이나 바깥 그림 주소는 쓰지 마.
+9. 그림 파일을 만들 수 없거나 HTML에 넣을 수 없으면, 멈추거나 다시 묻지 말고 캐릭터를 SVG 코드로 직접 그려서 디자인 문서의 그림 자리에 같은 크기로 넣어 줘. 내 사진에서 본 머리 모양·안경·표정과 위 캐릭터 설명을 살리고, 색과 분위기는 디자인 문서를 따라 줘. 이 조건은 디자인 문서보다 먼저야.
+10. 결과는 '포트폴리오.html' 파일 하나로 내려받을 수 있게 줘. 파일로 줄 수 없으면 캐릭터를 SVG로 그린 HTML 전체를 코드 블록 하나에 넣어 줘.
+11. 내가 고쳐 달라고 하면 말한 곳만 고치고, 캐릭터는 그대로 둔 채 같은 방법으로 다시 줘.
 
 [내 포트폴리오 내용]
 ` + y(f('pfmd'), '(여기에 내 포트폴리오 내용 마크다운이 붙습니다)') + `
