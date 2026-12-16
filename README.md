@@ -11,7 +11,7 @@ AI 활용 강의에서 쓰는 강의안과 실습 페이지를 한곳에 모은 
 
 | 강의 | 링크 | 설명 | 폴더 | 최종 수정 |
 | --- | --- | --- | --- | --- |
-| AI로 그리는 나의 진로와 포트폴리오 | [강의안](https://ankiyong.github.io/gyeryong-ai-career/) · [실습 페이지](https://ankiyong.github.io/gyeryong-ai-career/practice.html) | 계룡고등학교 1학년 진로 수업. 강점 찾기, 진로와 로드맵, 포트폴리오 페이지 만들기 장표 53장과 수강생 실습 페이지 | [`gyeryong-ai-career`](gyeryong-ai-career/) | 2026-12-15 |
+| AI로 그리는 나의 진로와 포트폴리오 | [강의안](https://ankiyong.github.io/gyeryong-ai-career/) · [실습 페이지](https://ankiyong.github.io/gyeryong-ai-career/practice.html) | 계룡고등학교 1학년 진로 수업. 강점 찾기, 진로와 로드맵, 포트폴리오 페이지 만들기 장표 54장과 수강생 실습 페이지 | [`gyeryong-ai-career`](gyeryong-ai-career/) | 2026-12-15 |
 | 생성형 AI 업무 활용 (12월 3일) | [강의안](https://ankiyong.github.io/20261203/) · [실습 프롬프트](https://ankiyong.github.io/20261203/prompts.html) | 보고서 절차부터 우리 양식 스킬까지 다루는 3시간 실습 강의안과 수강생 실습 페이지 | [`20261203`](20261203/) | 2026-12-03 |
 | 생성형 AI와 친해지기 실습 프롬프트 | [열기](https://ankiyong.github.io/aid-prompts/) | 대전경찰청 AID 입문과정 수강생용. 8개 차시의 실습 프롬프트를 골라 빈칸을 채우고 복사 | [`aid-prompts`](aid-prompts/) | 2026-12-02 |
 | AI로 만드는 자기소개 PPT | [열기](https://ankiyong.github.io/chungbuk-ai-presentation/) | 충북상업정보고등학교 수업용. 프롬프트 두 개로 내용을 정리하고 미리캔버스로 6장 PPT 완성 | [`chungbuk-ai-presentation`](chungbuk-ai-presentation/) | 2026-12-02 |
